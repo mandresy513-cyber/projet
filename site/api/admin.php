@@ -65,12 +65,12 @@ try {
              FROM livreurs l JOIN utilisateurs u ON u.id=l.utilisateur_id WHERE u.actif=1 ORDER BY u.nom, u.prenom")->fetchAll();
 
         $commandes = $pdo->query(
-            "SELECT c.*, TIMESTAMPDIFF(SECOND, c.client_pos_at, NOW()) AS client_pos_age, lu.prenom AS livreur_prenom, lu.nom AS livreur_nom, ou.prenom AS operateur_prenom, p.nom AS partenaire_nom, tp.nom AS type_nom
+            "SELECT c.*, TIMESTAMPDIFF(SECOND, c.client_pos_at, NOW()) AS client_pos_age, lu.prenom AS livreur_prenom, lu.nom AS livreur_nom, ou.prenom AS operateur_prenom, p.nom AS partenaire_nom, tp.nom AS type_nom,
+             (SELECT COUNT(*) FROM paiements pp WHERE pp.commande_id=c.id AND pp.statut='en_attente') AS paiements_attente
              FROM commandes c
              LEFT JOIN livreurs l ON l.id=c.livreur_id LEFT JOIN utilisateurs lu ON lu.id=l.utilisateur_id
              LEFT JOIN utilisateurs ou ON ou.id=c.operateur_id LEFT JOIN partenaires p ON p.id=c.partenaire_id
-             LEFT JOIN types_partenaires tp ON tp.code=c.categorie_achat,
-             (SELECT COUNT(*) FROM paiements pp WHERE pp.commande_id=c.id AND pp.statut='en_attente') AS paiements_attente
+             LEFT JOIN types_partenaires tp ON tp.code=c.categorie_achat
              ORDER BY c.id DESC LIMIT 300")->fetchAll();
         $commandes = array_map('num_cols', $commandes);
         $byCmd = [];
