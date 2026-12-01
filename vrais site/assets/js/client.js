@@ -291,9 +291,12 @@ function majPartenaire() {
     $('#catalog').hidden = !catalog;
     if (p && p.lat != null) { setPoint('depart', p.lat, p.lng); $('#adr-depart').value = `${p.nom} — ${p.adresse}`; }
     if (catalog) { catQ = ''; $('#cat-q').value = ''; loadCatalog(true); }
-    const rx = a && (!catalog || vide), pharma = t && t.code === 'pharmacie';
+    // Le bloc photo/ordonnance est réservé à la PHARMACIE uniquement (sans catalogue ou catalogue vide).
+    // Les autres partenaires : l'admin gère le catalogue (photos visibles, le client choisit) — pas de photo demandée.
+    const pharma = t && t.code === 'pharmacie';
+    const rx = a && pharma && (!catalog || vide);
     $('#rx').hidden = !rx;
-    rxRequired = !!(rx && pharma);
+    rxRequired = !!rx;
     $('#rx').classList.toggle('required', rxRequired);
     $('#rx-title').textContent = pharma ? 'Photo de votre ordonnance (obligatoire)' : 'Photo ou document utile (facultatif)';
     $('#rx-help').textContent = pharma
