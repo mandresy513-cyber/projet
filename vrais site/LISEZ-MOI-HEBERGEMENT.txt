@@ -1,0 +1,169 @@
+════════════════════════════════════════════════════════════════════
+ BOXIBY MADAGASCAR — GUIDE D'HÉBERGEMENT SUR TRANOKALA (cPanel)
+════════════════════════════════════════════════════════════════════
+Ce dossier "vrais site" contient VOTRE version actuelle du site, déjà
+adaptée pour l'hébergeur tranokala (cPanel) :
+ - config.php préparé pour les noms cPanel (boxibymg_...)
+ - install.php adapté (fonctionne sur un hébergement mutualisé)
+ - database/boxiby.sql prêt à importer dans phpMyAdmin
+ - le correctif de la page suivi (émoji + remarque plus effacés)
+ - toutes les images (logo, favicon, icônes Android/iPhone)
+
+════════════════════════════════════════════════════════════════════
+ ÉTAPE 1 — CRÉER LA BASE DE DONNÉES (dans cPanel)
+════════════════════════════════════════════════════════════════════
+1. Connectez-vous à votre cPanel tranokala.
+2. Ouvrez "Manage My Databases" (Gérer mes bases de données).
+3. Section "Create New Database" : tapez simplement   boxiby
+   → cPanel crée automatiquement :  boxibymg_boxiby
+   (le préfixe boxibymg_ est ajouté tout seul, c'est normal.)
+4. Cliquez "Create Database".
+
+════════════════════════════════════════════════════════════════════
+ ÉTAPE 2 — CRÉER L'UTILISATEUR DE LA BASE
+════════════════════════════════════════════════════════════════════
+1. Dans la même page, section "Add New User" :
+   - Username :  boxiby
+   - Password  : cliquez "Password Generator" OU choisissez un mot de
+     passe solide. ⚠️ NOTEZ CE MOT DE PASSE quelque part !
+   → l'utilisateur créé s'appellera automatiquement :  boxibymg_boxiby
+2. Cliquez "Create User".
+3. Section "Add User To Database" : sélectionnez l'utilisateur
+   (boxibymg_boxiby) et la base (boxibymg_boxiby), cliquez "Add".
+4. Sur la page suivante, cochez "ALL PRIVILEGES" puis "Make Changes".
+
+════════════════════════════════════════════════════════════════════
+ ÉTAPE 3 — IMPORTER LA BASE (phpMyAdmin)
+════════════════════════════════════════════════════════════════════
+1. Retournez dans cPanel → ouvrez "phpMyAdmin".
+2. Dans la colonne de gauche, CLIQUEZ sur la base  boxibymg_boxiby
+   (important : sélectionnez-la d'abord, ne restez pas sur la page
+   d'accueil).
+3. Onglet "Import" (Importer).
+4. Choisissez le fichier  database/boxiby.sql  (dans ce dossier).
+5. Laissez le format "SQL" et cliquez "Import" (Importer / Exécuter).
+6. Vous devez voir "Import has been successfully finished" et les
+   tables (utilisateurs, commandes, partenaires…) apparaître à gauche.
+
+   (Alternative : vous pouvez sauter cette étape et ouvrir directement
+   https://votre-domaine/install.php qui crée les tables tout seul.)
+
+════════════════════════════════════════════════════════════════════
+ ÉTAPE 4 — REMPLIR LES IDENTIFIANTS DANS config.php
+════════════════════════════════════════════════════════════════════
+Ouvrez le fichier config.php (bloc-notes, VS Code, etc.) et remplissez
+les 4 lignes tout en haut :
+
+   const DB_HOST = 'localhost';                  ← laisser tel quel
+   const DB_NAME = 'boxibymg_boxiby';            ← déjà bon si vous avez suivi l'étape 1
+   const DB_USER = 'boxibymg_boxiby';            ← déjà bon si vous avez suivi l'étape 2
+   const DB_PASS = 'VOTRE_MOT_DE_PASSE_ICI';     ← ⚠️ OBLIGATOIRE : le mot de passe de l'étape 2
+
+Enregistrez le fichier.
+
+════════════════════════════════════════════════════════════════════
+ ÉTAPE 5 — ENVOYER LES FICHIERS SUR LE HÉBERGEUR
+════════════════════════════════════════════════════════════════════
+1. cPanel → "File Manager" (Gestionnaire de fichiers).
+2. Entrez dans le dossier  public_html
+   (si le site doit être à la racine de votre domaine).
+3. Envoyez TOUT LE CONTENU du dossier "vrais site" dans public_html :
+   index.php, config.php, login.php, logout.php, suivi.php,
+   install.php, creer_admin.php, manifest.json, sw.js, README.txt,
+   et les dossiers  admin/  api/  assets/  database/
+   ⚠️ Attention : uploadez le CONTENU du dossier, pas le dossier
+   lui-même (le site doit être directement dans public_html).
+   Astuce : zipper le contenu, uploader le zip dans public_html puis
+   clic droit → Extract, c'est plus rapide.
+4. Vérifiez que vous avez bien  public_html/index.php  (et pas
+   public_html/vrais site/index.php).
+
+════════════════════════════════════════════════════════════════════
+ ÉTAPE 6 — INSTALLER (UNE SEULE FOIS)
+════════════════════════════════════════════════════════════════════
+1. Ouvrez dans votre navigateur :   https://VOTRE-DOMAINE/install.php
+   → "Installation terminée ✔" avec les 4 comptes admin
+     (mot de passe par défaut : Boxiby@2026).
+2. Connectez-vous sur  https://VOTRE-DOMAINE/login.php
+3. Dans l'admin : onglet Paiements → enregistrez vos 3 numéros Mobile
+   Money (MVOLA, Orange Money, Airtel Money) — sinon les boutons de
+   paiement ne fonctionneront pas.
+4. 🔒 SÉCURITÉ : retournez dans File Manager et SUPPRIMEZ ces fichiers
+   de public_html :
+      install.php
+      creer_admin.php
+   (et changez les mots de passe des 4 admins dans "changer mes infos").
+
+════════════════════════════════════════════════════════════════════
+ ÉTAPE 7 — ACTIVER LE HTTPS (SSL) — TRÈS IMPORTANT
+════════════════════════════════════════════════════════════════════
+1. cPanel → "SSL/TLS Status".
+2. Cochez votre domaine → "Run AutoSSL".
+3. Attendez quelques minutes : le cadenas https:// doit apparaître.
+   Sans HTTPS : l'app iPhone ne s'installera pas (PWA), la
+   localisation en direct peut être bloquée et les appels internet
+   (micro) ne fonctionneront pas. Le site marche quand même en http
+   pour les tests, mais mettez le https dès que possible.
+
+════════════════════════════════════════════════════════════════════
+ APPLICATION ANDROID — RELIER AU SITE
+════════════════════════════════════════════════════════════════════
+L'application Android est une coquille qui affiche votre site en
+direct : TOUTES les mises à jour du site (nouvelles fonctions,
+correctifs) apparaissent automatiquement dans l'application, sans
+reconstruire l'APK. À faire une seule fois :
+1. Ouvrez le projet dans Android Studio.
+2. Fichier : app/src/main/res/values/strings.xml
+   Remplacez :
+      <string name="site_url">https://www.boxiby.mg/</string>
+   par votre vraie adresse, avec https et le / final :
+      <string name="site_url">https://votre-domaine.mg/</string>
+3. Gradle JDK : Settings → Build Tools → Gradle → Gradle JDK →
+   "Embedded JDK (JBR 21)" (règle le problème Java 25 / Gradle 8.7).
+4. Build → Build APK(s), puis installez l'APK sur le téléphone.
+Les livreurs et admins utilisent la même application : ils se
+connectent avec leurs identifiants (livreur : code BXB-xxxx + PIN).
+
+════════════════════════════════════════════════════════════════════
+ IPHONE (PWA) — RELIER AU SITE
+════════════════════════════════════════════════════════════════════
+Pas besoin d'App Store. Sur l'iPhone :
+1. Ouvrez Safari (obligatoire, pas Chrome).
+2. Allez sur  https://votre-domaine.mg
+3. Bouton Partager (carré avec flèche) → "Sur l'écran d'accueil"
+   ("Add to Home Screen").
+4. L'icône BOXIBY s'installe comme une vraie application, avec
+   écran de chargement, plein écran et votre favicon.
+Le fichier manifest.json et les icônes du dossier assets/img font le
+travail automatiquement. Nécessite le HTTPS de l'étape 7.
+
+════════════════════════════════════════════════════════════════════
+ PROBLÈMES FRÉQUENTS
+════════════════════════════════════════════════════════════════════
+- "Access denied for user..." → DB_NAME / DB_USER / DB_PASS incorrects
+  dans config.php (vérifiez le préfixe boxibymg_ et le mot de passe).
+- "Unknown database" → la base n'existe pas ou vous n'avez pas suivi
+  l'étape 1 (le nom doit être boxibymg_boxiby, pas boxiby).
+- Page blanche / erreur 500 → réglez "SELECT c.*, ..." : vérifiez que
+  PHP version 8 est actif (cPanel → Select PHP Version → PHP 8.x) et
+  que vous avez bien uploadé les dossiers api/ et assets/.
+- Les photos ne s'enregistrent pas → dans File Manager, clic droit
+  sur le dossier uploads → Permissions → 755 (il est créé tout seul
+  normalement).
+- Les boutons de paiement ne marchent pas → numéros Mobile Money non
+  enregistrés dans l'admin (onglet Paiements).
+- Émoji/remarque de satisfaction effacés → vous n'avez pas la dernière
+  version de assets/js/suivi.js (celle de ce dossier la contient).
+
+════════════════════════════════════════════════════════════════════
+ RÉCAPITULATIF ULTRA-COURT
+════════════════════════════════════════════════════════════════════
+1. cPanel : base "boxiby" + utilisateur "boxiby" + mot de passe + ALL PRIVILEGES
+2. phpMyAdmin : importer database/boxiby.sql DANS boxibymg_boxiby
+3. config.php : coller le mot de passe
+4. File Manager : contenu du dossier → public_html
+5. Ouvrir https://votre-domaine/install.php puis SUPPRIMER install.php et creer_admin.php
+6. cPanel SSL/TLS Status → Run AutoSSL
+7. Android : strings.xml → site_url = https://votre-domaine/ → Build APK
+8. iPhone : Safari → Partager → Sur l'écran d'accueil
+════════════════════════════════════════════════════════════════════
