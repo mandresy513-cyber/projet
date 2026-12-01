@@ -30,7 +30,7 @@ try {
 <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="assets/img/startup-iphone-2.png">
 <title>Suivi de ma commande — BOXIBY</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=7">
 <script>try{if(localStorage.getItem('bx-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
@@ -84,7 +84,7 @@ try {
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>window.BX = { token: <?= json_encode($t) ?> };</script>
-<script src="assets/js/common.js"></script>
-<script src="assets/js/suivi.js"></script>
+<script src="assets/js/common.js?v=7"></script>
+<script src="assets/js/suivi.js?v=7"></script>
 </body>
 </html>

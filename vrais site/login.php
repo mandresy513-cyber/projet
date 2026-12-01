@@ -123,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Connexion — BOXIBY</title>
 <link rel="icon" href="assets/img/favicon.ico">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=7">
 <script>try{if(localStorage.getItem('bx-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <style>
 .login-hint {
@@ -189,6 +189,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <?php endif; ?>
 </form>
-<script src="assets/js/common.js"></script>
+<script src="assets/js/common.js?v=7"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@ $ini = htmlspecialchars(mb_strtoupper(mb_substr($me['prenom'], 0, 1) . mb_substr
 <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="../assets/img/startup-iphone-2.png">
   <title>BOXIBY — Espace livreur</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=7">
   <script>try{if(localStorage.getItem('bx-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
@@ -79,7 +79,7 @@ $ini = htmlspecialchars(mb_strtoupper(mb_substr($me['prenom'], 0, 1) . mb_substr
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>window.BASE = '../';</script>
-<script src="../assets/js/common.js"></script>
-<script src="../assets/js/livreur.js"></script>
+<script src="../assets/js/common.js?v=7"></script>
+<script src="../assets/js/livreur.js?v=7"></script>
 </body>
 </html>

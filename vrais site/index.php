@@ -21,7 +21,7 @@ $ini = $me ? htmlspecialchars(mb_strtoupper(mb_substr($me['prenom'], 0, 1) . mb_
 <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="assets/img/startup-iphone-2.png">
 <title>BOXIBY Madagascar — Livraison, achat pour compte, déplacement</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=7">
 <script>try{if(localStorage.getItem('bx-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
@@ -238,7 +238,7 @@ $ini = $me ? htmlspecialchars(mb_strtoupper(mb_substr($me['prenom'], 0, 1) . mb_
 </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/js/common.js"></script>
-<script src="assets/js/client.js"></script>
+<script src="assets/js/common.js?v=7"></script>
+<script src="assets/js/client.js?v=7"></script>
 </body>
 </html>

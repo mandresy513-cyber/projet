@@ -24,7 +24,7 @@ $ini = htmlspecialchars(mb_strtoupper(mb_substr($admin['prenom'], 0, 1) . mb_sub
 <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="../assets/img/startup-iphone-2.png">
 <title>BOXIBY — Gestion</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/style.css?v=7">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
@@ -367,7 +367,7 @@ Changer mon mot de passe
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>window.BASE = '../'; window.BX = { me: <?= (int)$admin['id'] ?> };</script>
-<script src="../assets/js/common.js"></script>
-<script src="../assets/js/admin.js"></script>
+<script src="../assets/js/common.js?v=7"></script>
+<script src="../assets/js/admin.js?v=7"></script>
 </body>
 </html>
