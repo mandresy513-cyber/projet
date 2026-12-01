@@ -85,7 +85,15 @@ try {
                 . implode(',', array_map('intval', array_column($commandes, 'id'))) . ") ORDER BY id")->fetchAll();
             foreach ($r as $x) $evals[$x['commande_id']][] = $x;
         }
-        foreach ($commandes as &$cm) { $cm['articles'] = $byCmd[$cm['id']] ?? []; $cm['evaluations'] = $evals[$cm['id']] ?? []; }
+        $rets = [];
+        try {
+            if ($commandes) {
+                $r = $pdo->query("SELECT commande_id, message, cree_le FROM retours_clients WHERE commande_id IN ("
+                    . implode(',', array_map('intval', array_column($commandes, 'id'))) . ") ORDER BY id DESC")->fetchAll();
+                foreach ($r as $x) $rets[$x['commande_id']][] = $x;
+            }
+        } catch (PDOException $e) { /* table pas encore créée : on ignore */ }
+        foreach ($commandes as &$cm) { $cm['articles'] = $byCmd[$cm['id']] ?? []; $cm['evaluations'] = $evals[$cm['id']] ?? []; $cm['retours'] = $rets[$cm['id']] ?? []; }
         unset($cm);
 
         foreach ($livreurs as &$l) {

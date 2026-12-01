@@ -25,7 +25,7 @@ try {
     switch ($action) {
 
     case 'state': {
-        $st = $pdo->prepare("SELECT id, reference, service, mode, categorie_achat, type_colis, details, client_nom, client_prenom, client_tel,
+        $st = $pdo->prepare("SELECT id, reference, service, mode, categorie_achat, type_colis, details, client_nom, client_prenom, client_tel, prix_achat_client,
                     depart_adresse, depart_lat, depart_lng, arrivee_adresse, arrivee_lat, arrivee_lng, date_souhaitee, heure_definie,
                     prix_final, prix_calcule, paiement, paye, achat_requis, montant_achat, montant_articles, montant_options, ordonnance, categorie_achat, statut, affecte_le, acceptee_le, recupere_le, livree_le,
                     client_lat, client_lng, client_pos_at, TIMESTAMPDIFF(SECOND, client_pos_at, NOW()) AS client_pos_age,
@@ -41,7 +41,9 @@ try {
         $h->execute([$lid]);
         $fresh = livreur_me();
         $fresh['nb_missions'] = count($missions);
+        $telAdmin = $pdo->query("SELECT telephone FROM utilisateurs WHERE role='admin' AND actif=1 ORDER BY id LIMIT 1")->fetchColumn() ?: '';
         json_out([
+            'admin_tel' => $telAdmin,
             'me' => ['prenom' => $me['prenom'], 'nom' => $me['nom'], 'code' => $me['code_boxiby'], 'photo' => $me['photo_profil'],
                      'tracer_telephone' => (bool)$me['tracer_telephone']],
             'statut' => livreur_statut($fresh),

@@ -281,6 +281,8 @@ function majCategorie() {
     $('#lbl-part').hidden = !a || autre || !parts.length;
     $('#no-part').hidden = !a || autre || parts.length > 0;
     $('#lbl-four').hidden = !(a && autre);
+    $('#lbl-prix-achat').hidden = !(a && !catalogActif);
+    $('#note-prix-achat').hidden = !(a && !catalogActif);
     majPartenaire();
 }
 function majPartenaire() {

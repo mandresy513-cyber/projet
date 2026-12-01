@@ -11,7 +11,14 @@ const store = {};
 let C = null, fitted = false, livFitted = false, routed = false, livLine = null, livFrom = null, livDest = null, livSeq = 0;
 const STEPS = [['en_attente', 'Demande reçue'], ['affectee', 'Livreur affecté'], ['en_cours', 'En cours'], ['livree', 'Livrée']];
 const SERVICE = { colis: 'Livraison de colis', achat: 'Achat pour compte', deplacement: 'Déplacement' };
-const tot = (c, base) => (+c.montant_articles || +c.montant_options) ? `<br><small>Articles ${ar(c.montant_articles)}${+c.montant_options ? ' · Options ' + ar(c.montant_options) : ''}</small><br>Total à payer : <b>${ar(base + +c.montant_articles + +c.montant_options)}</b>` : '';
+const tot = (c, base) => {
+    const extra = (+c.montant_articles || 0) + (+c.montant_options || 0) + (+c.prix_achat_client || 0);
+    if (!extra) return '';
+    const parts = [];
+    if (+c.montant_articles || +c.montant_options) parts.push(`Articles ${ar(c.montant_articles)}${+c.montant_options ? ' · Options ' + ar(c.montant_options) : ''}`);
+    if (+c.prix_achat_client) parts.push(`Achat (prix indiqué par vous) ${ar(c.prix_achat_client)}`);
+    return `<br><small>${parts.join(' · ')}</small><br>Total à payer : <b>${ar(base + extra)}</b>`;
+};
 const dt = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)} ${s.slice(11, 16)}` : '');
 
 /* ========== SYSTÈME D'APPEL TÉLÉPHONIQUE ========== */
@@ -217,17 +224,26 @@ return 'Prix confirmé. Un livreur disponible va vous être affecté.';
 }
 function renderRate() {
 const c = C, box = $('#box-rate');
-if (c.statut !== 'livree') { box.hidden = true; return; }
+if (c.statut === 'annulee') { box.hidden = true; return; }
 const cibles  = [['livreur', c.a_livreur_note ? 'le livreur' : null], ['operateur', c.operateur ?  `l'opérateur (${esc(c.operateur)})`  : null]].filter(x => x[1]);
 const todo = cibles.filter(x => !c.evalue.includes(x[0]));
-box.hidden = !cibles.length;
-if (!cibles.length) return;
-box.innerHTML = '<h3>Votre satisfaction</h3>' + (todo.length ? todo.map(([k, lbl]) =>  `<div class="rate" data-cible="${k}"><p>Comment évaluez-vous ${lbl} ?</p><div class="smileys"><button data-note="1"><i>😞</i>Pas satisfait</button><button data-note="2"><i>😐</i>Peut améliorer</button><button data-note="3"><i>😊</i>Satisfait</button></div><textarea class="rate-txt" maxlength="500" rows="2" placeholder="Pourquoi ? (facultatif : expliquez votre satisfaction ou votre mécontentement)"></textarea></div>`).join('')
-: '<p class="muted">Merci pour votre évaluation !</p>');
-box.querySelectorAll('.rate button').forEach(b => b.addEventListener('click', async () => {
+const montreRate = c.statut === 'livree' && cibles.length;
+box.hidden = false;
+box.innerHTML = (montreRate
+? '<h3>Votre satisfaction</h3>' + (todo.length ? todo.map(([k, lbl]) =>  `<div class="rate" data-cible="${k}"><p>Comment évaluez-vous ${lbl} ?</p><div class="smileys"><button data-note="1"><i>😞</i>Pas satisfait</button><button data-note="2"><i>😐</i>Peut améliorer</button><button data-note="3"><i>😊</i>Satisfait</button></div><textarea class="rate-txt" maxlength="500" rows="2" placeholder="Pourquoi ? (facultatif : expliquez votre satisfaction ou votre mécontentement)"></textarea></div>`).join('')
+: '<p class="muted">Merci pour votre évaluation !</p>') : '')
++ `<div class="rate" style="margin-top:10px"><p>${montreRate ? 'Un problème ou une remarque à nous signaler ?' : 'Une question, un problème, une remarque ?'} Écrivez à BOXIBY :</p><textarea id="retour-txt" class="rate-txt" maxlength="1000" rows="3" placeholder="Votre message pour l\'équipe BOXIBY…"></textarea><button type="button" class="btn primary small" id="btn-retour" style="margin-top:8px">📨 Envoyer à BOXIBY</button></div>`;
+box.querySelectorAll('.rate button[data-note]').forEach(b => b.addEventListener('click', async () => {
 const rem = (b.closest('.rate').querySelector('.rate-txt')?.value || '').trim();
 try { await api('client', 'rate', { method: 'POST', data: { t: T, cible: b.closest('.rate').dataset.cible, note: +b.dataset.note, remarque: rem } }); maj(); } catch (e) { toast(e.message); }
 }));
+$('#btn-retour')?.addEventListener('click', async () => {
+const v = $('#retour-txt').value.trim();
+if (!v) { toast('Écrivez votre message avant d\'envoyer.'); return; }
+const b = $('#btn-retour'); b.disabled = true; b.textContent = 'Envoi…';
+try { await api('client', 'retour', { method: 'POST', data: { t: T, message: v } }); $('#retour-txt').value = ''; b.textContent = 'Envoyé ✔'; toast('Message envoyé à BOXIBY, merci !'); maj(); }
+catch (e) { toast(e.message); b.disabled = false; b.textContent = '📨 Envoyer à BOXIBY'; }
+});
 }
 function majTrajetLivreur(liv, dest) {
     const from = [liv.lat, liv.lng];

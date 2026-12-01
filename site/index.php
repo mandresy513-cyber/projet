@@ -85,6 +85,8 @@ $ini = $me ? htmlspecialchars(mb_strtoupper(mb_substr($me['prenom'], 0, 1) . mb_
 <label id="lbl-part">Partenaire <select name="partenaire_id" id="part"></select></label>
 <p id="no-part" class="alert" hidden>Aucun partenaire n'est disponible pour cette catégorie pour le moment. Choisissez « Autre fournisseur ».</p>
 <label id="lbl-four" hidden>Nom ou adresse du fournisseur <input name="fournisseur" id="fournisseur"></label>
+<label id="lbl-prix-achat" hidden>Prix de ce que vous voulez acheter (Ar) <input type="number" name="prix_achat" id="prix-achat" min="0" step="100" placeholder="Ex : 15000"></label>
+<p id="note-prix-achat" class="muted small-t" hidden>Le total à régler à la livraison = votre prix + les frais de course. Si le prix réel est différent, le livreur alerte BOXIBY et nous vous appelons pour confirmer.</p>
 <div id="catalog" hidden>
 <input type="search" id="cat-q" placeholder="Rechercher un article ou un plat…">
 <div id="cat-grid" class="art-grid"></div>

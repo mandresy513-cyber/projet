@@ -119,6 +119,7 @@ CREATE TABLE IF NOT EXISTS commandes (
   montant_achat    INT NULL,
   montant_articles   INT NOT NULL DEFAULT 0,   -- total des articles du catalogue
   montant_options    INT NOT NULL DEFAULT 0,   -- total des options (barquettes, sachets…) ajoutées automatiquement
+  prix_achat_client  INT UNSIGNED NULL,        -- prix indiqué par le client pour un achat hors partenaire
   date_souhaitee   DATE NULL,
   heure_definie    TIME NULL,
   paiement         ENUM('mobile_money','livraison') NOT NULL DEFAULT 'livraison',
@@ -219,6 +220,16 @@ FROM utilisateurs u
 LEFT JOIN commandes c ON c.client_tel = u.telephone
 WHERE u.role = 'client'
 GROUP BY u.id;
+
+-- Messages envoyés par les clients à BOXIBY (remarques, réclamations)
+CREATE TABLE IF NOT EXISTS retours_clients (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  commande_id INT UNSIGNED NOT NULL,
+  message     VARCHAR(1000) NOT NULL,
+  cree_le     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_ret_cmd (commande_id),
+  CONSTRAINT fk_retour_cmd FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Journal et signalisation des appels (SIM et via application)
 CREATE TABLE IF NOT EXISTS appels (

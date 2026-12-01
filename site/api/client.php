@@ -13,7 +13,7 @@ const COLS_PUBLIC = "c.id, c.reference, c.service, c.mode, c.categorie_achat, c.
     c.date_souhaitee, c.heure_definie, c.paiement, c.paye, c.statut, c.livreur_id, c.operateur_id,
     c.photo_livraison, c.cree_le, c.livree_le, c.client_lat, c.client_lng,
     c.achat_requis, c.montant_achat, c.recupere_le, c.client_tel,
-    c.montant_articles, c.montant_options, c.ordonnance";
+    c.montant_articles, c.montant_options, c.ordonnance, c.prix_achat_client";
 
 function cmd_by_token(PDO $pdo, string $t): array
 {
@@ -142,6 +142,12 @@ try {
             json_out(['error' => $cat === 'pharmacie' ? 'Remplissez le formulaire : indiquez les médicaments à livrer (obligatoire).' : 'Décrivez les articles recherchés.'], 422);
         }
         if ($cat === 'autre') $details = "Fournisseur : " . trim($d['fournisseur'] ?? '') . "\n" . $details;
+        // Prix de l'achat indiqué par le client (hors partenaire avec catalogue)
+        $prixAchat = ($service === 'achat' && !$lignes && isset($d['prix_achat']) && $d['prix_achat'] !== '')
+            ? max(0, (int)$d['prix_achat']) : null;
+        if ($service === 'achat' && !$lignes && $prixAchat === null && $cat === 'autre') {
+            json_out(['error' => "Indiquez le prix de ce que vous voulez acheter (en Ariary)."], 422);
+        }
         // Ordonnance (pharmacie) ou pièce jointe utile : photo scannée / prise avec le téléphone, ou PDF
         $ordo = ($service === 'achat' && !$lignes && isset($_FILES['ordonnance'])) ? save_upload($_FILES['ordonnance'], true) : null;
         if ($type && $type['code'] === 'pharmacie' && !$ordo) json_out(['error' => "La photo (ou le scan) de l'ordonnance est obligatoire pour une pharmacie."], 422);
@@ -167,7 +173,8 @@ try {
                 'depart_adresse' => $pts['depart'][0], 'depart_lat' => $pts['depart'][1], 'depart_lng' => $pts['depart'][2],
                 'arrivee_adresse' => $pts['arrivee'][0], 'arrivee_lat' => $pts['arrivee'][1], 'arrivee_lng' => $pts['arrivee'][2],
                 'distance_km' => $km, 'prix_calcule' => $prix, 'devis_requis' => $devis, 'achat_requis' => $achat,
-                'montant_articles' => $mArt, 'montant_options' => $mOpt, 'date_souhaitee' => $date, 'paiement' => $paiement];
+                'montant_articles' => $mArt, 'montant_options' => $mOpt, 'prix_achat_client' => $prixAchat,
+                'date_souhaitee' => $date, 'paiement' => $paiement];
         for ($i = 0; $i < 5; $i++) {
             $ref = 'CMD-' . date('ymd') . '-' . str_pad((string)random_int(0, 9999), 4, '0', STR_PAD_LEFT);
             $vals = ['reference' => $ref] + $row;
@@ -251,8 +258,27 @@ try {
             : $c['operateur_id'];
         if (!$target) json_out(['error' => 'Aucune personne à évaluer.'], 422);
         $remarque = mb_substr(trim((string)($d['remarque'] ?? '')), 0, 500) ?: null;
-        $pdo->prepare("INSERT IGNORE INTO evaluations (commande_id,cible,cible_user_id,note,remarque) VALUES (?,?,?,?,?)")
-            ->execute([$c['id'], $cible, $target, $note, $remarque]);
+        try {
+            $pdo->prepare("INSERT IGNORE INTO evaluations (commande_id,cible,cible_user_id,note,remarque) VALUES (?,?,?,?,?)")
+                ->execute([$c['id'], $cible, $target, $note, $remarque]);
+        } catch (PDOException $e) {          // base pas encore mise à jour : on enregistre la note seule
+            if ($e->getCode() !== '42S22') throw $e;
+            $pdo->prepare("INSERT IGNORE INTO evaluations (commande_id,cible,cible_user_id,note) VALUES (?,?,?,?)")
+                ->execute([$c['id'], $cible, $target, $note]);
+        }
+        json_out(['ok' => true]);
+    }
+
+    case 'retour': {            // message / remarque envoyé à BOXIBY par le client
+        $c = cmd_by_token($pdo, (string)($d['t'] ?? ''));
+        $msg = mb_substr(trim((string)($d['message'] ?? '')), 0, 1000);
+        if ($msg === '') json_out(['error' => 'Écrivez votre message.'], 422);
+        try {
+            $pdo->prepare("INSERT INTO retours_clients (commande_id, message) VALUES (?,?)")->execute([$c['id'], $msg]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '42S02') json_out(['error' => "Mise à jour SQL manquante (table retours_clients)."], 500);
+            throw $e;
+        }
         json_out(['ok' => true]);
     }
 

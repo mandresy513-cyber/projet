@@ -22,6 +22,7 @@
 
   async function maj() {
     try { S = await api('livreur', 'state'); } catch (e) { return; }
+    window.BXC_ADMIN_TEL = S.admin_tel || window.BXC_ADMIN_TEL || '';
     rendreStatut(); rendrePending(); rendreMissions(); rendreHisto(); majCarte();
     if (!watching) demarrerGPS();
   }
@@ -194,6 +195,8 @@ function demarrerGPS() {
             <div class="detail">
                 <div><b>A</b> ${achat ? "Zone d'achat : " : ''}${esc(m.depart_adresse)}</div>
                 <div><b>B</b> ${achat ? 'Livraison : ' : ''}${esc(m.arrivee_adresse)}</div>
+                ${m.prix_achat_client ? `<div class="sub">💰 Prix déclaré par le client pour l'achat : <b>${ar(m.prix_achat_client)}</b> (hors frais de course)</div>` : ''}
+                ${m.montant_achat != null && m.prix_achat_client && +m.montant_achat !== +m.prix_achat_client ? `<div class="sub">⚠️ Montant dépensé (${ar(m.montant_achat)}) ≠ prix déclaré (${ar(m.prix_achat_client)}) — <button class="link" data-call-admin="1">Appeler BOXIBY</button></div>` : ''}
                 ${m.type_colis ? `<div class="sub">Colis : ${esc(m.type_colis)}</div>` : ''}
                 ${m.articles?.length ? `<div class="note"><b>Articles :</b><br>${m.articles.map(a => `<div class="item-line">${a.photo ? `<img class="mini" loading="lazy" src="${esc(url(a.photo))}" alt="">` : ''}<span>${a.quantite} × ${esc(a.nom)}</span></div>`).join('')}</div>` : ''}
                 ${m.details ? `<div class="note">${esc(m.details)}</div>` : ''}
@@ -265,7 +268,7 @@ function demarrerGPS() {
 
   /* ---------- Actions ---------- */
   document.addEventListener('click', async (e) => {
-    const t = e.target.closest('[data-accept],[data-select],[data-recupere],[data-end],[data-close]'); if (!t) return;
+    const t = e.target.closest('[data-accept],[data-select],[data-recupere],[data-end],[data-close],[data-call-admin]'); if (!t) return;
     const ds = t.dataset;
     try {
       if (ds.accept) { await post('accept', { commande_id: +ds.accept }); toast('Mission acceptée.'); selected = +ds.accept; await maj(); tracer(true); }
@@ -273,13 +276,16 @@ function demarrerGPS() {
       else if (ds.recupere) {
         let montant = null;
         if (ds.achat === '1') {
-          const v = prompt("Achat effectué. Montant dépensé pour l'achat (Ar) ? Laissez vide si vous ne le connaissez pas.");
+          const mm = S.missions.find(x => x.id == +ds.recupere);
+          const declare = mm?.prix_achat_client ? ` Prix déclaré par le client : ${ar(mm.prix_achat_client)} Ar.` : '';
+          const v = prompt(`Achat effectué. Montant réellement dépensé (Ar) ?${declare} Laissez vide si vous ne le connaissez pas.`);
           if (v === null) return;
           if (v.trim() !== '') montant = parseInt(v.replace(/\D/g, ''), 10);
         }
         await post('recupere', { commande_id: +ds.recupere, montant }); await maj(); tracer(true);
       }
       else if (ds.end) ouvrirFin(ds.end, ds.service, ds.ref);
+      else if (ds.callAdmin) { if (window.BXC_ADMIN_TEL) lancerAppel(window.BXC_ADMIN_TEL, 'BOXIBY', 'admin'); else toast('Numéro BOXIBY indisponible.'); }
       else if (t.hasAttribute('data-close')) t.closest('dialog').close();
     } catch (err) { toast(err.message); maj(); }
   });
