@@ -283,3 +283,113 @@ if (splash) {
     setTimeout(fermer, 3500);
 }
 })();
+/* =====================================================================
+   À PROPOS — bouton « ! » flottant, présent sur toutes les pages.
+   Il flotte doucement, on peut le GLISSER n'importe où sur l'écran
+   (sa position est mémorisée), et un simple clic ouvre la carte de
+   contact du développeur (avatar MM animé, WhatsApp, email, portfolio).
+   >>> MODIFIEZ FACILEMENT VOS INFOS CI-DESSOUS <<<
+===================================================================== */
+(() => {
+const APROPOS = {
+    initiales       : 'MM',                                   // initiales de l'avatar
+    nom             : 'MANITRA MANDRESY',                     // nom affiché sous l'avatar
+    role            : 'Développeur de BOXIBY',                // petite ligne sous le nom
+    telephone       : '+261380050000',                        // format international (appels)
+    telephoneAffiche: '0380050000',                           // tel qu'affiché à l'écran
+    whatsapp        : 'https://wa.me/261380050000',           // même numéro sur WhatsApp
+    email           : 'mandresy@gmail.gov',
+    lien            : 'https://mandresy513-cyber.github.io/Portfolio_manitra.com/',  // bouton Découvrir
+};
+if (document.getElementById('bx-ap-btn')) return;
+
+const st = document.createElement('style');
+st.textContent = `
+#bx-ap-btn{position:fixed;right:16px;bottom:16px;z-index:99990;width:42px;height:42px;border:none;border-radius:50%;cursor:pointer;font-size:24px;font-weight:900;line-height:1;color:#fff;background:linear-gradient(135deg,#0E4169,#BC5719);box-shadow:0 6px 18px rgba(0,0,0,.35);animation:bx-ap-flotte 2.6s ease-in-out infinite;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
+#bx-ap-btn:active{cursor:grabbing}
+@keyframes bx-ap-flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#bx-ap-voile{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+#bx-ap-voile.ouvert{opacity:1;pointer-events:auto}
+.bx-ap-carte{background:var(--card,#fff);color:var(--text,#1a1a1a);border:1px solid var(--line,#e2e8f0);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45);max-width:340px;width:100%;padding:26px 22px 22px;text-align:center;position:relative;transform:scale(.85) translateY(12px);transition:transform .25s}
+#bx-ap-voile.ouvert .bx-ap-carte{transform:scale(1) translateY(0)}
+.bx-ap-fermer{position:absolute;top:8px;right:10px;border:none;background:none;font-size:18px;cursor:pointer;color:var(--muted,#888);padding:4px}
+.bx-ap-anneau{width:104px;height:104px;margin:0 auto 14px;border-radius:50%;padding:5px;background:conic-gradient(#22c55e,#a3e635,#16a34a,#4ade80,#22c55e);animation:bx-ap-tourne 2.2s linear infinite,bx-ap-brille 1.6s ease-in-out infinite}
+@keyframes bx-ap-tourne{to{transform:rotate(360deg)}}
+@keyframes bx-ap-brille{0%,100%{box-shadow:0 0 10px 2px rgba(34,197,94,.55)}50%{box-shadow:0 0 26px 8px rgba(34,197,94,.85)}}
+.bx-ap-avatar{width:100%;height:100%;border-radius:50%;background:linear-gradient(160deg,#0E4169,#155a8a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:34px;letter-spacing:1px}
+.bx-ap-nom{margin:2px 0;font-size:20px;font-weight:800}
+.bx-ap-role{margin:0 0 14px;color:var(--muted,#888);font-size:13px}
+.bx-ap-ligne{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--bg,#f4f6f8);color:var(--text,#1a1a1a);text-decoration:none;font-size:14.5px;border:1px solid var(--line,#e2e8f0);text-align:left}
+.bx-ap-ligne:hover{border-color:#22c55e}
+.bx-ap-ligne i{font-style:normal;font-size:17px}
+.bx-ap-decouvrir{display:block;margin:16px auto 0;padding:11px 32px;border-radius:999px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-weight:700;text-decoration:none;font-size:15px;box-shadow:0 6px 16px rgba(34,197,94,.45);transition:transform .15s}
+.bx-ap-decouvrir:hover{transform:translateY(-2px) scale(1.04)}
+`;
+document.head.appendChild(st);
+
+/* --- Bouton flottant « ! » --- */
+const btn = document.createElement('button');
+btn.id = 'bx-ap-btn';
+btn.type = 'button';
+btn.textContent = '!';
+btn.title = 'À propos du développeur';
+document.body.appendChild(btn);
+
+/* Retrouve la dernière position où l'utilisateur l'avait laissé */
+try {
+    const p = JSON.parse(localStorage.getItem('bx-ap-pos') || 'null');
+    if (p && p.x != null) { btn.style.left = p.x + 'px'; btn.style.top = p.y + 'px'; btn.style.right = 'auto'; btn.style.bottom = 'auto'; }
+} catch (_) {}
+
+/* Déplacement (souris + tactile). Un simple clic (sans glisser) ouvre la carte. */
+let drag = null;
+const debut = (e) => {
+    const t = e.touches ? e.touches[0] : e;
+    const r = btn.getBoundingClientRect();
+    drag = { dx: t.clientX - r.left, dy: t.clientY - r.top, sx: t.clientX, sy: t.clientY };
+};
+const deplace = (e) => {
+    if (!drag) return;
+    const t = e.touches ? e.touches[0] : e;
+    const x = Math.min(Math.max(0, t.clientX - drag.dx), window.innerWidth - btn.offsetWidth);
+    const y = Math.min(Math.max(0, t.clientY - drag.dy), window.innerHeight - btn.offsetHeight);
+    btn.style.left = x + 'px'; btn.style.top = y + 'px'; btn.style.right = 'auto'; btn.style.bottom = 'auto';
+};
+const fin = (e) => {
+    if (!drag) return;
+    const t = e.changedTouches ? e.changedTouches[0] : e;
+    const bouge = Math.hypot(t.clientX - drag.sx, t.clientY - drag.sy) > 6;
+    drag = null;
+    if (bouge) {
+        try { localStorage.setItem('bx-ap-pos', JSON.stringify({ x: parseFloat(btn.style.left), y: parseFloat(btn.style.top) })); } catch (_) {}
+    } else {
+        ouvre();
+    }
+};
+btn.addEventListener('mousedown', debut);
+window.addEventListener('mousemove', deplace);
+window.addEventListener('mouseup', fin);
+btn.addEventListener('touchstart', debut, { passive: true });
+window.addEventListener('touchmove', deplace, { passive: true });
+window.addEventListener('touchend', fin);
+
+/* --- Carte « À propos » --- */
+const voile = document.createElement('div');
+voile.id = 'bx-ap-voile';
+voile.innerHTML = `<div class="bx-ap-carte" role="dialog" aria-label="À propos du développeur">
+  <button class="bx-ap-fermer" type="button" aria-label="Fermer">✕</button>
+  <div class="bx-ap-anneau"><div class="bx-ap-avatar">${APROPOS.initiales}</div></div>
+  <div class="bx-ap-nom">${APROPOS.nom}</div>
+  <p class="bx-ap-role">${APROPOS.role}</p>
+  <a class="bx-ap-ligne" href="tel:${APROPOS.telephone}"><i>📞</i> ${APROPOS.telephoneAffiche}</a>
+  <a class="bx-ap-ligne" href="${APROPOS.whatsapp}" target="_blank" rel="noopener"><i>💬</i> WhatsApp : ${APROPOS.telephoneAffiche}</a>
+  <a class="bx-ap-ligne" href="mailto:${APROPOS.email}"><i>✉️</i> ${APROPOS.email}</a>
+  <a class="bx-ap-decouvrir" href="${APROPOS.lien}" target="_blank" rel="noopener">🔎 Découvrir</a>
+</div>`;
+document.body.appendChild(voile);
+const ouvre = () => voile.classList.add('ouvert');
+const ferme = () => voile.classList.remove('ouvert');
+voile.addEventListener('click', (e) => { if (e.target === voile) ferme(); });
+voile.querySelector('.bx-ap-fermer').addEventListener('click', ferme);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ferme(); });
+})();
