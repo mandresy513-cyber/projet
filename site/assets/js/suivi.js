@@ -1,7 +1,7 @@
 /* BOXIBY — Suivi du colis : statut, carte avec le livreur en temps réel, position du client */
 (() => {
 'use strict';
-const { $, esc, url, ar, initiales, api, toast, initTheme, makeMap, pin, route, watchPosition, upsert, geoMessage, ago, lancerUSSD } = BXC;
+const { $, $$, esc, url, ar, initiales, api, toast, initTheme, makeMap, pin, route, watchPosition, upsert, geoMessage, ago, lancerUSSD } = BXC;
 const T = BX.token;
 initTheme($('#btn-theme'));
 if (!T) { $('#box-status').innerHTML = '<p class="alert">Lien de suivi invalide.</p>'; return; }
