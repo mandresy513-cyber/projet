@@ -297,10 +297,10 @@ const APROPOS = {
     nom             : 'MANITRA MANDRESY',
     role            : 'DEVELOPER & IT',
     lieu            : 'Antananarivo, MG',
-    telephone       : '+261380050000',
-    telephoneAffiche: '0380050000',
-    whatsapp        : 'https://wa.me/261380050000',
-    email           : 'mandresy@gmail.gov',
+    telephone       : '+261385022255',
+    telephoneAffiche: '038 50 222 55',
+    whatsapp        : 'https://wa.me/261385022255',
+    email           : 'mandresy513@gmail.com',
     lien            : 'https://mandresy513-cyber.github.io/Portfolio_manitra.com/',
 };
 if (document.getElementById('bx-ap-btn')) return;
