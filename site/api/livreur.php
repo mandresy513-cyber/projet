@@ -27,7 +27,7 @@ try {
     case 'state': {
         $st = $pdo->prepare("SELECT id, reference, service, mode, categorie_achat, type_colis, details, client_nom, client_prenom, client_tel, prix_achat_client,
                     depart_adresse, depart_lat, depart_lng, arrivee_adresse, arrivee_lat, arrivee_lng, date_souhaitee, heure_definie,
-                    prix_final, prix_calcule, paiement, paye, achat_requis, montant_achat, montant_articles, montant_options, ordonnance, categorie_achat, statut, affecte_le, acceptee_le, recupere_le, livree_le,
+                    prix_final, prix_calcule, prix_envoye, devis_requis, devis_accepte, paiement, paye, achat_requis, montant_achat, montant_articles, montant_options, ordonnance, categorie_achat, statut, affecte_le, acceptee_le, recupere_le, livree_le,
                     client_lat, client_lng, client_pos_at, TIMESTAMPDIFF(SECOND, client_pos_at, NOW()) AS client_pos_age,
                     (SELECT u2.id FROM utilisateurs u2 WHERE u2.telephone=commandes.client_tel AND u2.role='client' LIMIT 1) AS client_user_id
                     FROM commandes WHERE livreur_id=? AND statut IN ('affectee','en_cours') ORDER BY id");

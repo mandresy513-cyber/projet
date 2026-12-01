@@ -202,16 +202,25 @@ try {
         $id = (int)($d['commande_id'] ?? 0);
         $prix = (int)($d['prix'] ?? -1);
         $heure = trim($d['heure'] ?? '');
-        $st = $pdo->prepare("SELECT service, mode, prix_final, devis_requis FROM commandes WHERE id=? AND statut IN ('en_attente','affectee')");
+        $st = $pdo->prepare("SELECT service, mode, statut, prix_final, devis_requis, devis_accepte FROM commandes WHERE id=? AND statut IN ('en_attente','affectee','en_cours')");
         $st->execute([$id]);
         $c = $st->fetch();
-        if (!$c) json_out(['error' => 'Demande introuvable ou déjà en cours.'], 404);
+        if (!$c) json_out(['error' => 'Demande introuvable ou déjà terminée.'], 404);
         if ($prix < 0) json_out(['error' => 'Prix invalide.'], 422);
-        $needsHour = $c['service'] !== 'colis' || $c['mode'] === 'planifiee';
+        $enCours = $c['statut'] === 'en_cours';
+        $needsHour = ($c['service'] !== 'colis' || $c['mode'] === 'planifiee') && !$enCours;
         if ($needsHour && !preg_match('/^\d{2}:\d{2}$/', $heure)) json_out(['error' => "Définissez l'heure avant d'envoyer le prix."], 422);
-        $pdo->prepare("UPDATE commandes SET prix_final=?, heure_definie=?, prix_envoye=1, operateur_id=COALESCE(operateur_id,?),
-                       devis_accepte = IF(devis_requis=1 AND COALESCE(prix_final,-1)<>?, 0, devis_accepte) WHERE id=?")
-            ->execute([$prix, $heure ?: null, $admin['id'], $prix, $id]);
+        $change = $c['prix_final'] === null || (int)$c['prix_final'] !== $prix;
+        if ($enCours) {                       // pendant la course : proposition soumise à l'accord du client
+            $devisReq = $change ? 1 : (int)$c['devis_requis'];
+            $devisAcc = $change ? 0 : (int)$c['devis_accepte'];
+            $pdo->prepare("UPDATE commandes SET prix_final=?, prix_envoye=1, operateur_id=COALESCE(operateur_id,?), devis_requis=?, devis_accepte=? WHERE id=?")
+                ->execute([$prix, $admin['id'], $devisReq, $devisAcc, $id]);
+        } else {
+            $pdo->prepare("UPDATE commandes SET prix_final=?, heure_definie=?, prix_envoye=1, operateur_id=COALESCE(operateur_id,?),
+                           devis_accepte = IF(devis_requis=1 AND COALESCE(prix_final,-1)<>?, 0, devis_accepte) WHERE id=?")
+                ->execute([$prix, $heure ?: null, $admin['id'], $prix, $id]);
+        }
         json_out(['ok' => true]);
     }
 

@@ -164,6 +164,8 @@ ${c.statut === 'affectee' ? `· <b>en attente d'acceptation par ${esc(c.livreur_
 <button class="btn ghost small" data-cancel="${c.id}">Annuler la demande</button>
 </div>
 </div>` : (c.statut === 'en_cours' ? `<div class="workflow"><div class="sub">Livreur : <b>${esc(c.livreur_prenom)} ${esc(c.livreur_nom)}</b> — course en cours.</div>
+<div class="wf-row"><label>Nouveau montant (Ar) <input type="number" min="0" step="100" data-prix value="${prix}"></label><button class="btn ghost small" data-send-prix="${c.id}">Proposer au client</button></div>
+<div class="sub">${+c.devis_requis && !+c.devis_accepte ? '⏳ En attente de la réponse du client au nouveau montant…' : `Montant actuel : <b>${ar(c.prix_final ?? c.prix_calcule)}</b>`}${+c.devis_requis && +c.devis_accepte ? ' · <b class="ok-t">nouveau montant accepté par le client ✔</b>' : ''}</div>
 <div class="btns"><button class="btn ghost small" data-cancel="${c.id}">Annuler la course</button></div></div>` : '')}
 </article>`;
     }).join('');

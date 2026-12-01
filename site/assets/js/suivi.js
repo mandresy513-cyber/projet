@@ -132,8 +132,8 @@ $('#box-status').innerHTML = `<div class="row wrap-m"><div class="grow"><h2 styl
 const act = [];
  if (c.prix_envoye) act.push(`<div class="price-box">Prix de la course confirmé : <b>${ar(c.prix_final)}</b>${tot(c, c.prix_final)}${c.heure_definie ? ` · Heure : <b>${esc(c.heure_definie.slice(0, 5))}</b>` : ''}${c.date_souhaitee ? ` · Date : <b>${esc(c.date_souhaitee)}</b>` : ''}</div>`);
  else if (!annulee && c.statut !== 'livree') act.push(`<div class="price-box">Prix de la course estimé : <b>${ar(c.prix_calcule)}</b> <small>(à confirmer par BOXIBY)</small>${tot(c, c.prix_calcule)}</div>`);
- if (c.devis_requis && c.prix_envoye && !+c.devis_accepte && ['en_attente', 'affectee'].includes(c.statut))
-   act.push(`<button class="btn primary block" id="a-devis">Accepter le devis (${ar(c.prix_final)})</button>`);
+ if (c.devis_requis && c.prix_envoye && !+c.devis_accepte && ['en_attente', 'affectee', 'en_cours'].includes(c.statut))
+   act.push(`<div class="price-box"><b>Nouveau montant proposé par BOXIBY : ${ar(c.prix_final)}</b>${+c.prix_achat_client ? '<br><small class="muted">(pour l\'achat dont le prix avait été déclaré ' + ar(c.prix_achat_client) + ' Ar)</small>' : ''}<div class="btns" style="margin-top:8px;flex-wrap:wrap;gap:8px"><button class="btn primary small" id="a-devis">✔ J'accepte</button><button class="btn ghost small" id="a-refus">✖ Je refuse</button></div></div>`);
  if (c.paiement === 'mobile_money') {
    if (+c.paye) act.push(`<p class="muted small-t" style="color:var(--ok,green)"><b>Déjà payé ✔ (Mobile Money)</b></p>`);
    else if (!annulee && c.statut !== 'livree') {
@@ -149,7 +149,11 @@ const act = [];
  }
  if (c.annulable) act.push(`<button class="btn ghost" id="a-cancel">Annuler la demande</button>${+c.paye ? '<p class="muted small-t">Aucun remboursement après paiement en ligne.</p>' : ''}`);
  $('#box-action').hidden = !act.length; $('#box-action').innerHTML = act.join('');
- $('#a-devis')?.addEventListener('click', async () => { try { await api('client', 'accept_devis', { method: 'POST', data: { t: T } }); toast('Devis accepté.'); maj(); } catch (e) { toast(e.message); } });
+ $('#a-devis')?.addEventListener('click', async () => { try { await api('client', 'accept_devis', { method: 'POST', data: { t: T } }); toast('Nouveau montant accepté, merci !'); maj(); } catch (e) { toast(e.message); } });
+ $('#a-refus')?.addEventListener('click', async () => {
+   if (!confirm('Refuser le nouveau montant ? BOXIBY vous appellera pour trouver une solution.')) return;
+   try { await api('client', 'refuser_prix', { method: 'POST', data: { t: T } }); toast('BOXIBY est prévenu : nous vous appelons.'); maj(); } catch (e) { toast(e.message); }
+ });
  $('#a-cancel')?.addEventListener('click', async () => {
    if (!confirm(+c.paye ? "Annuler ? Aucun remboursement n'est effectué après un paiement en ligne." : 'Annuler cette demande ?')) return;
    try { await api('client', 'cancel', { method: 'POST', data: { t: T } }); maj(); } catch (e) { toast(e.message); }
@@ -212,6 +216,7 @@ function message(c) {
 if (c.statut === 'annulee') return '';
 if (c.statut === 'livree') return `Votre demande a été livrée${c.livree_le ? ' le ' + dt(c.livree_le) : ''}. Merci de votre confiance !`;
 if (c.statut === 'en_cours') {
+if (c.devis_requis && c.prix_envoye && !+c.devis_accepte) return 'BOXIBY vous a proposé un nouveau montant : donnez votre réponse (plus haut) pour que la course continue.';
 const nom = c.livreur ? esc(c.livreur.prenom) : 'Votre livreur';
 if (+c.achat_requis && !c.recupere) return `${nom} effectue votre achat dans la zone indiquée. La livraison suivra dès que l'achat est fait.`;
 if (+c.achat_requis) return `Achat effectué${c.montant_achat != null ? ' (' + ar(c.montant_achat) + ')' : ''} : ${nom} est en route pour vous livrer.`;

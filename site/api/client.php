@@ -238,9 +238,20 @@ try {
     }
 
     case 'accept_devis':
-        $st = $pdo->prepare("UPDATE commandes SET devis_accepte=1 WHERE token=? AND prix_envoye=1 AND devis_requis=1 AND statut IN ('en_attente','affectee')");
+        $st = $pdo->prepare("UPDATE commandes SET devis_accepte=1 WHERE token=? AND prix_envoye=1 AND devis_requis=1 AND statut IN ('en_attente','affectee','en_cours')");
         $st->execute([(string)($d['t'] ?? '')]);
         json_out(['ok' => $st->rowCount() > 0]);
+
+    case 'refuser_prix': {      // le client refuse le nouveau montant : BOXIBY est prévenu, à lui d'appeler ou d'annuler
+        $c = cmd_by_token($pdo, (string)($d['t'] ?? ''));
+        if (!$c['prix_envoye'] || !+ $c['devis_requis']) json_out(['error' => 'Aucun nouveau montant à refuser.'], 422);
+        if (!in_array($c['statut'], ['en_attente', 'affectee', 'en_cours'], true)) json_out(['error' => 'Course déjà terminée.'], 409);
+        $msg = "⚠️ Le client REFUSE le nouveau montant (" . number_format((float)($c['prix_final'] ?? 0), 0, ',', ' ') . " Ar) pour la commande " . $c['reference'] . " — appelez-le ou annulez la course.";
+        try {
+            $pdo->prepare("INSERT INTO retours_clients (commande_id, message) VALUES (?,?)")->execute([$c['id'], $msg]);
+        } catch (PDOException $e) { /* table absente : l'admin verra via son appel */ }
+        json_out(['ok' => true]);
+    }
 
     case 'cancel': {
         $st = $pdo->prepare("UPDATE commandes SET statut='annulee' WHERE token=? AND statut IN ('en_attente','affectee')");

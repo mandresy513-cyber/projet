@@ -197,6 +197,8 @@ function demarrerGPS() {
                 <div><b>B</b> ${achat ? 'Livraison : ' : ''}${esc(m.arrivee_adresse)}</div>
                 ${m.prix_achat_client ? `<div class="sub">💰 Prix déclaré par le client pour l'achat : <b>${ar(m.prix_achat_client)}</b> (hors frais de course)</div>` : ''}
                 ${m.montant_achat != null && m.prix_achat_client && +m.montant_achat !== +m.prix_achat_client ? `<div class="sub">⚠️ Montant dépensé (${ar(m.montant_achat)}) ≠ prix déclaré (${ar(m.prix_achat_client)}) — <button class="link" data-call-admin="1">Appeler BOXIBY</button></div>` : ''}
+                ${m.prix_envoye && m.devis_requis && !m.devis_accepte ? `<div class="sub">⏳ Nouveau montant (${ar(m.prix_final)}) proposé au client — en attente de sa réponse…</div>` : ''}
+                ${m.prix_envoye && m.prix_final != null && +m.prix_final !== +m.prix_calcule && !(m.devis_requis && !m.devis_accepte) ? `<div class="sub"><b class="ok-t">✔ Prix réglé : nouveau montant ${ar(m.prix_final)} accepté par le client — continuer, c'est réglé.</b></div>` : ''}
                 ${m.type_colis ? `<div class="sub">Colis : ${esc(m.type_colis)}</div>` : ''}
                 ${m.articles?.length ? `<div class="note"><b>Articles :</b><br>${m.articles.map(a => `<div class="item-line">${a.photo ? `<img class="mini" loading="lazy" src="${esc(url(a.photo))}" alt="">` : ''}<span>${a.quantite} × ${esc(a.nom)}</span></div>`).join('')}</div>` : ''}
                 ${m.details ? `<div class="note">${esc(m.details)}</div>` : ''}
