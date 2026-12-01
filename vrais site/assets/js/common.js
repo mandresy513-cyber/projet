@@ -285,47 +285,55 @@ if (splash) {
 })();
 /* =====================================================================
    À PROPOS — bouton « ! » flottant, présent sur toutes les pages.
-   Il flotte doucement, on peut le GLISSER n'importe où sur l'écran
-   (sa position est mémorisée), et un simple clic ouvre la carte de
-   contact du développeur (avatar MM animé, WhatsApp, email, portfolio).
+   Style « carte noire » (comme le portfolio) : avatar à bordure verte
+   avec une LUMIÈRE qui court en douceur autour (pas d'effet roue),
+   nom, rôle, localisation, contacts et bouton Découvrir.
    >>> MODIFIEZ FACILEMENT VOS INFOS CI-DESSOUS <<<
 ===================================================================== */
 (() => {
 const APROPOS = {
-    initiales       : 'MM',                                   // initiales de l'avatar
-    nom             : 'MANITRA MANDRESY',                     // nom affiché sous l'avatar
-    role            : 'Développeur de BOXIBY',                // petite ligne sous le nom
-    telephone       : '+261380050000',                        // format international (appels)
-    telephoneAffiche: '0380050000',                           // tel qu'affiché à l'écran
-    whatsapp        : 'https://wa.me/261380050000',           // même numéro sur WhatsApp
+    photo           : '',                                     // mettez ici une adresse d'image (ex: 'img/manitra.jpg') pour remplacer les initiales
+    initiales       : 'MM',                                   // initiales affichées si pas de photo
+    nom             : 'MANITRA MANDRESY',
+    role            : 'DEVELOPER & IT',
+    lieu            : 'Antananarivo, MG',
+    telephone       : '+261380050000',
+    telephoneAffiche: '0380050000',
+    whatsapp        : 'https://wa.me/261380050000',
     email           : 'mandresy@gmail.gov',
-    lien            : 'https://mandresy513-cyber.github.io/Portfolio_manitra.com/',  // bouton Découvrir
+    lien            : 'https://mandresy513-cyber.github.io/Portfolio_manitra.com/',
 };
 if (document.getElementById('bx-ap-btn')) return;
 
 const st = document.createElement('style');
 st.textContent = `
-#bx-ap-btn{position:fixed;right:16px;bottom:16px;z-index:99990;width:42px;height:42px;border:none;border-radius:50%;cursor:pointer;font-size:24px;font-weight:900;line-height:1;color:#fff;background:linear-gradient(135deg,#0E4169,#BC5719);box-shadow:0 6px 18px rgba(0,0,0,.35);animation:bx-ap-flotte 2.6s ease-in-out infinite;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
+#bx-ap-btn{position:fixed;right:16px;bottom:16px;z-index:99990;width:44px;height:44px;border:2px solid #22c55e;border-radius:50%;cursor:pointer;font-size:24px;font-weight:900;line-height:1;color:#fff;background:#0d1117;box-shadow:0 0 14px rgba(34,197,94,.45);animation:bx-ap-flotte 2.6s ease-in-out infinite,bx-ap-respire 2s ease-in-out infinite;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
 #bx-ap-btn:active{cursor:grabbing}
 @keyframes bx-ap-flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-#bx-ap-voile{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+@keyframes bx-ap-respire{0%,100%{box-shadow:0 0 10px 2px rgba(34,197,94,.35)}50%{box-shadow:0 0 22px 7px rgba(34,197,94,.7)}}
+#bx-ap-voile{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
 #bx-ap-voile.ouvert{opacity:1;pointer-events:auto}
-.bx-ap-carte{background:var(--card,#fff);color:var(--text,#1a1a1a);border:1px solid var(--line,#e2e8f0);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45);max-width:340px;width:100%;padding:26px 22px 22px;text-align:center;position:relative;transform:scale(.85) translateY(12px);transition:transform .25s}
+.bx-ap-carte{position:relative;background:#0d1117;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.6);max-width:340px;width:100%;padding:30px 22px 24px;text-align:center;transform:scale(.88) translateY(14px);transition:transform .25s;overflow:hidden}
+.bx-ap-carte::before{content:'';position:absolute;top:-60px;left:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.18),transparent 70%);pointer-events:none}
 #bx-ap-voile.ouvert .bx-ap-carte{transform:scale(1) translateY(0)}
-.bx-ap-fermer{position:absolute;top:8px;right:10px;border:none;background:none;font-size:18px;cursor:pointer;color:var(--muted,#888);padding:4px}
-.bx-ap-anneau{width:104px;height:104px;margin:0 auto 14px;border-radius:50%;padding:5px;background:conic-gradient(#22c55e,#a3e635,#16a34a,#4ade80,#22c55e);animation:bx-ap-tourne 2.2s linear infinite,bx-ap-brille 1.6s ease-in-out infinite}
-@keyframes bx-ap-tourne{to{transform:rotate(360deg)}}
-@keyframes bx-ap-brille{0%,100%{box-shadow:0 0 10px 2px rgba(34,197,94,.55)}50%{box-shadow:0 0 26px 8px rgba(34,197,94,.85)}}
-.bx-ap-avatar{width:100%;height:100%;border-radius:50%;background:linear-gradient(160deg,#0E4169,#155a8a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:34px;letter-spacing:1px}
-.bx-ap-nom{margin:2px 0;font-size:20px;font-weight:800}
-.bx-ap-role{margin:0 0 14px;color:var(--muted,#888);font-size:13px}
-.bx-ap-ligne{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--bg,#f4f6f8);color:var(--text,#1a1a1a);text-decoration:none;font-size:14.5px;border:1px solid var(--line,#e2e8f0);text-align:left}
-.bx-ap-ligne:hover{border-color:#22c55e}
-.bx-ap-ico{width:20px;height:20px;flex:none}
+.bx-ap-fermer{position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.06);cursor:pointer;color:#cbd5e1;display:flex;align-items:center;justify-content:center;padding:0;transition:background .15s,color .15s}
+.bx-ap-fermer:hover{background:rgba(255,255,255,.14);color:#fff}
 .bx-ap-x{width:14px;height:14px;display:block}
-.bx-ap-fermer{display:flex;align-items:center;justify-content:center}
-.bx-ap-decouvrir{display:block;margin:16px auto 0;padding:11px 32px;border-radius:999px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-weight:700;text-decoration:none;font-size:15px;box-shadow:0 6px 16px rgba(34,197,94,.45);transition:transform .15s}
-.bx-ap-decouvrir:hover{transform:translateY(-2px) scale(1.04)}
+/* Avatar : cadre arrondi, seule la LUMIÈRE verte court autour du cadre (le cadre ne tourne pas) */
+@property --bx-a{syntax:'<angle>';initial-value:0deg;inherits:false}
+.bx-ap-anneau{width:112px;height:112px;margin:0 auto 16px;border-radius:30px;padding:3px;background:conic-gradient(from var(--bx-a),rgba(34,197,94,0) 0deg,#22c55e 70deg,rgba(34,197,94,0) 150deg,rgba(74,222,128,.9) 230deg,rgba(34,197,94,0) 310deg);animation:bx-ap-tourne 3.4s linear infinite;position:relative}
+@keyframes bx-ap-tourne{to{--bx-a:360deg}}
+.bx-ap-avatar{width:100%;height:100%;border-radius:27px;background:linear-gradient(160deg,#101c15,#0d1117);border:1px solid rgba(34,197,94,.4);color:#4ade80;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:36px;letter-spacing:2px;overflow:hidden}
+.bx-ap-avatar img{width:100%;height:100%;object-fit:cover;border-radius:27px}
+.bx-ap-nom{margin:2px 0 4px;font-size:19px;font-weight:800;letter-spacing:1.5px}
+.bx-ap-role{margin:0;font-size:15px;font-weight:600;color:#4ade80;letter-spacing:2.5px}
+.bx-ap-lieu{margin:4px 0 16px;color:#9ca3af;font-size:13px}
+.bx-ap-lieu i{font-style:normal;margin-right:5px}
+.bx-ap-ligne{display:flex;align-items:center;gap:11px;margin:8px 0;padding:11px 13px;border-radius:13px;background:rgba(255,255,255,.05);color:#fff;text-decoration:none;font-size:14.5px;border:1px solid rgba(255,255,255,.12);text-align:left;transition:border-color .15s,background .15s}
+.bx-ap-ligne:hover{border-color:rgba(34,197,94,.7);background:rgba(34,197,94,.08)}
+.bx-ap-ico{width:20px;height:20px;flex:none}
+.bx-ap-decouvrir{display:flex;align-items:center;justify-content:center;gap:9px;margin:18px auto 0;padding:12px 32px;border-radius:999px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-weight:700;text-decoration:none;font-size:15px;box-shadow:0 6px 18px rgba(34,197,94,.4);transition:transform .15s,box-shadow .15s}
+.bx-ap-decouvrir:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 24px rgba(34,197,94,.55)}
 `;
 document.head.appendChild(st);
 
@@ -375,17 +383,21 @@ btn.addEventListener('touchstart', debut, { passive: true });
 window.addEventListener('touchmove', deplace, { passive: true });
 window.addEventListener('touchend', fin);
 
-/* --- Carte « À propos » --- */
+/* --- Carte « À propos » (style portfolio : fond noir, accents verts) --- */
+const PHOTO = APROPOS.photo
+    ? `<img src="${APROPOS.photo}" alt="">`
+    : APROPOS.initiales;
 const voile = document.createElement('div');
 voile.id = 'bx-ap-voile';
 voile.innerHTML = `<div class="bx-ap-carte" role="dialog" aria-label="À propos du développeur">
   <button class="bx-ap-fermer" type="button" aria-label="Fermer"><svg class="bx-ap-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-  <div class="bx-ap-anneau"><div class="bx-ap-avatar">${APROPOS.initiales}</div></div>
+  <div class="bx-ap-anneau"><div class="bx-ap-avatar">${PHOTO}</div></div>
   <div class="bx-ap-nom">${APROPOS.nom}</div>
-  <p class="bx-ap-role">${APROPOS.role}</p>
-  <a class="bx-ap-ligne" href="tel:${APROPOS.telephone}"><svg class="bx-ap-ico" style="color:#0E4169" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span>${APROPOS.telephoneAffiche}</span></a>
+  <div class="bx-ap-role">${APROPOS.role}</div>
+  <div class="bx-ap-lieu"><i>📍</i>${APROPOS.lieu}</div>
+  <a class="bx-ap-ligne" href="tel:${APROPOS.telephone}"><svg class="bx-ap-ico" style="color:#4ade80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span>${APROPOS.telephoneAffiche}</span></a>
   <a class="bx-ap-ligne" href="${APROPOS.whatsapp}" target="_blank" rel="noopener"><svg class="bx-ap-ico" style="color:#25D366" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.497.1-.198.05-.371-.025-.52-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> <span>WhatsApp : ${APROPOS.telephoneAffiche}</span></a>
-  <a class="bx-ap-ligne" href="mailto:${APROPOS.email}"><svg class="bx-ap-ico" style="color:#BC5719" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg> <span>${APROPOS.email}</span></a>
+  <a class="bx-ap-ligne" href="mailto:${APROPOS.email}"><svg class="bx-ap-ico" style="color:#f59e0b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg> <span>${APROPOS.email}</span></a>
   <a class="bx-ap-decouvrir" href="${APROPOS.lien}" target="_blank" rel="noopener"><svg class="bx-ap-ico" style="color:#fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg> <span>Découvrir</span></a>
 </div>`;
 document.body.appendChild(voile);
