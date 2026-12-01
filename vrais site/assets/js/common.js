@@ -44,13 +44,13 @@ function beep() {
 
 /* ----- Localisation : messages clairs + repli multi-niveaux ----- */
 function geoMessage(e) {
-    if (!window.isSecureContext) return "⚠️ La localisation exige HTTPS. Ouvrez le site en https:// (ou http://localhost).";
-    if (!navigator.geolocation) return "⚠️ Ce navigateur ne gère pas la localisation.";
+    if (!window.isSecureContext) return "La localisation exige HTTPS. Ouvrez le site en https:// (ou http://localhost).";
+    if (!navigator.geolocation) return "Ce navigateur ne gère pas la localisation.";
     switch (e && e.code) {
-        case 1: return "🔒 Localisation refusée. Cliquez sur l'icône 🔒 dans la barre d'adresse → Autoriser la position.";
-        case 2: return "📡 Position indisponible. Activez le GPS/Wi-Fi de l'appareil.";
+        case 1: return "Localisation refusée. Cliquez sur le cadenas dans la barre d'adresse → Autoriser la position.";
+        case 2: return "Position indisponible. Activez le GPS/Wi-Fi de l'appareil.";
         case 3: return "⏱️ Délai dépassé. Réessayez près d'une fenêtre ou en plein air.";
-        default: return "⚠️ Impossible d'obtenir votre position.";
+        default: return "Impossible d'obtenir votre position.";
     }
 }
 
@@ -187,9 +187,9 @@ function makeMap(id, { contour = true, bounded = true, locate = true } = {}) {
                         map.flyTo(ll, isApprox ? 12 : 16);
                         
                         if (isApprox) {
-                            toast('📍 Position approximative (Wi-Fi/IP). Pour plus de précision, activez le GPS.');
+                            toast('Position approximative (Wi-Fi/IP). Pour plus de précision, activez le GPS.');
                         } else {
-                            toast(`📍 Position trouvée (±${Math.round(p.coords.accuracy)} m)`);
+                            toast(`Position trouvée (±${Math.round(p.coords.accuracy)} m)`);
                         }
                     } catch (e) {
                         toast(geoMessage(e));
@@ -394,7 +394,7 @@ voile.innerHTML = `<div class="bx-ap-carte" role="dialog" aria-label="À propos 
   <div class="bx-ap-anneau"><div class="bx-ap-avatar">${PHOTO}</div></div>
   <div class="bx-ap-nom">${APROPOS.nom}</div>
   <div class="bx-ap-role">${APROPOS.role}</div>
-  <div class="bx-ap-lieu"><i>📍</i>${APROPOS.lieu}</div>
+  <div class="bx-ap-lieu"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></i>${APROPOS.lieu}</div>
   <a class="bx-ap-ligne" href="tel:${APROPOS.telephone}"><svg class="bx-ap-ico" style="color:#4ade80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span>${APROPOS.telephoneAffiche}</span></a>
   <a class="bx-ap-ligne" href="${APROPOS.whatsapp}" target="_blank" rel="noopener"><svg class="bx-ap-ico" style="color:#25D366" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.497.1-.198.05-.371-.025-.52-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> <span>WhatsApp : ${APROPOS.telephoneAffiche}</span></a>
   <a class="bx-ap-ligne" href="mailto:${APROPOS.email}"><svg class="bx-ap-ico" style="color:#f59e0b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg> <span>${APROPOS.email}</span></a>
@@ -412,13 +412,27 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ferme(); }
 (() => {
 'use strict';
 const CLE = 'bx-guide-v1';
+const BASE = window.BASE || '';
+/* Icônes SVG (remplacent les émojis — plus fiables sur tous les écrans) */
+const ico = (d, c) => `<svg class="bx-gd-ico"${c ? ` style="color:${c}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I_POINTEUR = ico('<path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>');
+const I_PILLE = ico('<rect x="4.6" y="9" width="14.8" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M8.8 8.8l6.4 6.4"/>');
+const I_BOUTIQUE = ico('<path d="M4 10v10h16V10"/><path d="M2.5 10l2-6h15l2 6"/><path d="M9.5 20v-6h5v6"/>');
+const I_SIM = (c) => ico('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>', c);
+const I_CARTE = ico('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>');
+const I_SMILE_OK = ico('<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>');
+const I_SMILE_MOYEN = ico('<circle cx="12" cy="12" r="9"/><path d="M8.5 15.5h7"/><path d="M9 9.5h.01M15 9.5h.01"/>');
+const I_SMILE_PAS = ico('<circle cx="12" cy="12" r="9"/><path d="M8.5 16a4.5 4.5 0 0 1 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>');
+const I_ANDROID = ico('<rect x="6" y="9.5" width="12" height="10" rx="5"/><path d="M8.5 6.5 7 4.5M15.5 6.5 17 4.5"/><path d="M10 13h.01M14 13h.01"/>');
+const I_POMME = ico('<path d="M12 7.5C10.8 5.4 8.6 4.6 6.6 5.4 3.9 6.5 3.2 10 4.6 13.4c1.2 2.9 2.9 5.6 4.7 5.6.9 0 1.4-.6 2.7-.6s1.8.6 2.7.6c1.8 0 3.5-2.7 4.7-5.6 1.4-3.4.7-6.9-2-8-2-.8-4.2 0-5.4 2.1z"/><path d="M12 7.5c0-2.2 1.2-4 3.2-4.5"/>');
+const I_CHECK = ico('<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/>');
 const PAGES = [
   { couverture: true, html: `
     <div class="bx-gd-couv">
-      <img src="assets/img/logo.png" alt="BOXIBY" onerror="this.style.display='none'">
+      <img src="${BASE}assets/img/logo.png" alt="BOXIBY" onerror="this.style.display='none'">
       <h1>Bienvenue sur<br>BOXIBY !</h1>
       <p>Voici le guide de l'application en 6 petites pages.</p>
-      <p class="bx-gd-astuce">👆 Touchez <b>Suivant</b> ou glissez la page<br>avec le doigt pour la tourner comme un livre.</p>
+      <p class="bx-gd-astuce">${I_POINTEUR} Touchez <b>Suivant</b> ou glissez la page<br>avec le doigt pour la tourner comme un livre.</p>
     </div>` },
   { titre: '1 · Commander en 5 étapes', html: `
     <ul class="bx-gd-liste">
@@ -429,25 +443,25 @@ const PAGES = [
       <li><b>Étape 5 — Envoyer :</b> notez bien votre <b>référence</b> (ex. BX-1234) pour suivre le colis.</li>
     </ul>` },
   { titre: '2 · Pharmacie et catalogue', html: `
-    <p>💊 <b>PHARMACIE</b> : la photo de votre <b>ordonnance est obligatoire</b> + écrivez vos médicaments dans le formulaire.</p>
-    <p>🏪 <b>Autres boutiques</b> (magasin, restaurant, fournisseur) : <b>pas de photo à envoyer</b>. Si BOXIBY a créé un catalogue, les articles avec photos s'affichent : touchez <b>+</b> pour remplir votre panier.</p>` },
+    <p>${I_PILLE} <b>PHARMACIE</b> : la photo de votre <b>ordonnance est obligatoire</b> + écrivez vos médicaments dans le formulaire.</p>
+    <p>${I_BOUTIQUE} <b>Autres boutiques</b> (magasin, restaurant, fournisseur) : <b>pas de photo à envoyer</b>. Si BOXIBY a créé un catalogue, les articles avec photos s'affichent : touchez <b>+</b> pour remplir votre panier.</p>` },
   { titre: '3 · Payer avec Mobile Money', html: `
-    <p>Choisissez <b>Mobile Money</b> puis votre opérateur : le code part <b>tout seul</b> depuis votre compte 👇</p>
+    <p>Choisissez <b>Mobile Money</b> puis votre opérateur : le code part <b>tout seul</b> depuis votre compte.</p>
     <ul class="bx-gd-liste">
-      <li>📱 <b>MVola</b> — #111*1*2*1*…</li>
-      <li>📱 <b>Airtel Money</b> — *436*2*1*1*…</li>
-      <li>📱 <b>Orange Money</b> — #144*1*1*…</li>
+      <li>${I_SIM('#e6b800')} <b>MVola</b> — #111*1*2*1*…</li>
+      <li>${I_SIM('#ed1c24')} <b>Airtel Money</b> — *436*2*1*1*…</li>
+      <li>${I_SIM('#ff7900')} <b>Orange Money</b> — #144*1*1*…</li>
     </ul>
     <p>Validez avec votre code secret. Quand BOXIBY reçoit l'argent, votre suivi affiche <b>« Déjà payé ✔ »</b>. Si le prix n'est pas encore confirmé, réessayez plus tard.</p>` },
   { titre: '4 · Suivi en direct + satisfaction', html: `
-    <p>🗺️ Sur la page <b>Suivi</b>, le livreur bouge <b>en direct</b> (GPS, toutes les 3 secondes) et vous voyez son trajet.</p>
-    <p>😊 À la fin de la livraison, donnez votre satisfaction : <b>😀 satisfait · 😐 moyen · 😡 pas satisfait</b>, écrivez votre <b>remarque</b> (pourquoi vous êtes content ou pas) et appuyez sur <b>« Envoyer ma remarque à BOXIBY »</b> — elle arrive directement à l'admin.</p>` },
+    <p>${I_CARTE} Sur la page <b>Suivi</b>, le livreur bouge <b>en direct</b> (GPS, toutes les 3 secondes) et vous voyez son trajet.</p>
+    <p>À la fin de la livraison, donnez votre satisfaction : <b>${I_SMILE_OK} satisfait · ${I_SMILE_MOYEN} moyen · ${I_SMILE_PAS} pas satisfait</b>, écrivez votre <b>remarque</b> (pourquoi vous êtes content ou pas) et appuyez sur <b>« Envoyer ma remarque à BOXIBY »</b> — elle arrive directement à l'admin.</p>` },
   { titre: '5 · Installez l\'application', html: `
     <ul class="bx-gd-liste">
-      <li>🤖 <b>Android</b> : Chrome → menu ⋮ → « Ajouter à l'écran d'accueil » (ou l'APK BOXIBY).</li>
-      <li>🍎 <b>iPhone</b> : Safari → Partager ⬆ → « Sur l'écran d'accueil ».</li>
+      <li>${I_ANDROID} <b>Android</b> : Chrome → menu ⋮ → « Ajouter à l'écran d'accueil » (ou l'APK BOXIBY).</li>
+      <li>${I_POMME} <b>iPhone</b> : Safari → Partager ⬆ → « Sur l'écran d'accueil ».</li>
     </ul>
-    <p>✅ C'est tout ! Ce bouton <b>« ? »</b> reste en haut à côté du mode sombre : touchez-le pour rouvrir ce guide quand vous voulez.</p>
+    <p>${I_CHECK} C'est tout ! Ce bouton <b>« ? »</b> reste en haut à côté du mode sombre : touchez-le pour rouvrir ce guide quand vous voulez.</p>
     <p class="bx-gd-astuce">Le guide se rouvre aussi tout seul si vous effacez l'historique du navigateur.</p>` },
 ];
 
@@ -472,6 +486,7 @@ st.textContent = `
 .bx-gd-page h2{margin:0 0 12px;color:var(--accent-text,#0E4169);font-size:18px}
 .bx-gd-liste{margin:0;padding-left:18px}
 .bx-gd-liste li{margin:9px 0}
+.bx-gd-ico{width:17px;height:17px;vertical-align:-3.5px}
 .bx-gd-astuce{background:rgba(14,65,105,.07);border-left:3px solid var(--orange,#BC5719);padding:8px 10px;border-radius:6px;font-size:14px}
 .bx-gd-couv{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
 .bx-gd-couv img{width:130px;max-width:55%;border-radius:12px}
@@ -532,7 +547,6 @@ function majZ() {
 function majBoutons() {
   bPrec.disabled = cur === 0;
   bSuiv.textContent = cur === N - 1 ? 'Commencer ✓' : 'Suivant →';
-  bSuiv.classList.toggle('ghost', false);
   [...ptsBox.children].forEach((d, i) => d.classList.toggle('actif', i === cur));
 }
 function bouge(el) { el.classList.add('bx-gd-bouge'); tourneEnCours = true; }
@@ -583,7 +597,7 @@ if (btnTheme && btnTheme.parentNode) {
   b.id = 'btn-guide'; b.type = 'button'; b.className = 'icon-btn';
   b.setAttribute('aria-label', "Guide d'utilisation");
   b.title = "Guide d'utilisation";
-  b.innerHTML = '<svg viewBox="0 0 24 24" style="font-weight:bold"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.4-3 4"/><circle cx="12" cy="17.6" r="0.6" fill="currentColor"/></svg>';
+  b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.4-3 4"/><circle cx="12" cy="17.6" r="0.6" fill="currentColor"/></svg>';
   b.addEventListener('click', ouvrir);
   btnTheme.parentNode.insertBefore(b, btnTheme);
 }
