@@ -169,7 +169,7 @@ function makeMap(id, { contour = true, bounded = true, locate = true } = {}) {
                 L.DomEvent.disableClickPropagation(b);
                 b.onclick = async () => {
                     b.classList.add('busy');
-                    b.textContent = '⏳';
+                    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" style="animation:spin 1s linear infinite" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>';
                     try {
                         const p = await getPosition();
                         const ll = [p.coords.latitude, p.coords.longitude];
