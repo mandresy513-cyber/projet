@@ -189,5 +189,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <?php endif; ?>
 </form>
+<script src="assets/js/common.js"></script>
 </body>
 </html>
