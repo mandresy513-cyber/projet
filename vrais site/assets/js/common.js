@@ -345,11 +345,25 @@ btn.textContent = '!';
 btn.title = 'À propos du développeur';
 document.body.appendChild(btn);
 
-/* Retrouve la dernière position où l'utilisateur l'avait laissé */
+/* Retrouve la dernière position où l'utilisateur l'avait laissé.
+   Sur téléphone (Chrome Android), la position mémorisée peut sortir de l'écran
+   (rotation, changement d'appareil…) : on la replace DANS l'écran, sinon le
+   bouton devient invisible. */
+const place = (x, y) => {
+    const maxX = Math.max(0, window.innerWidth - btn.offsetWidth);
+    const maxY = Math.max(0, window.innerHeight - btn.offsetHeight);
+    const cx = Math.min(Math.max(0, x), maxX);
+    const cy = Math.min(Math.max(0, y), maxY);
+    btn.style.left = cx + 'px'; btn.style.top = cy + 'px';
+    btn.style.right = 'auto'; btn.style.bottom = 'auto';
+};
 try {
     const p = JSON.parse(localStorage.getItem('bx-ap-pos') || 'null');
-    if (p && p.x != null) { btn.style.left = p.x + 'px'; btn.style.top = p.y + 'px'; btn.style.right = 'auto'; btn.style.bottom = 'auto'; }
+    if (p && p.x != null) place(p.x, p.y);
 } catch (_) {}
+window.addEventListener('resize', () => {
+    if (btn.style.left) place(parseFloat(btn.style.left), parseFloat(btn.style.top));
+});
 
 /* Déplacement (souris + tactile). Un simple clic (sans glisser) ouvre la carte. */
 let drag = null;
@@ -382,6 +396,8 @@ window.addEventListener('mouseup', fin);
 btn.addEventListener('touchstart', debut, { passive: true });
 window.addEventListener('touchmove', deplace, { passive: true });
 window.addEventListener('touchend', fin);
+/* Si le navigateur annule le geste (défilement, appel système…) : on relâche sans ouvrir */
+window.addEventListener('touchcancel', () => { drag = null; });
 
 /* --- Carte « À propos » (style portfolio : fond noir, accents verts) --- */
 const PHOTO = APROPOS.photo
