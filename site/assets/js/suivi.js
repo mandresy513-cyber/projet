@@ -214,10 +214,11 @@ const cibles  = [['livreur', c.a_livreur_note ? 'le livreur' : null], ['operateu
 const todo = cibles.filter(x => !c.evalue.includes(x[0]));
 box.hidden = !cibles.length;
 if (!cibles.length) return;
-box.innerHTML = '<h3>Votre satisfaction</h3>' + (todo.length ? todo.map(([k, lbl]) =>  `<div class="rate" data-cible="${k}"><p>Comment évaluez-vous ${lbl} ?</p><div class="smileys"><button data-note="1"><i>😞</i>Pas satisfait</button><button data-note="2"><i>😐</i>Peut améliorer</button><button data-note="3"><i>😊</i>Satisfait</button></div></div>`).join('')
+box.innerHTML = '<h3>Votre satisfaction</h3>' + (todo.length ? todo.map(([k, lbl]) =>  `<div class="rate" data-cible="${k}"><p>Comment évaluez-vous ${lbl} ?</p><div class="smileys"><button data-note="1"><i>😞</i>Pas satisfait</button><button data-note="2"><i>😐</i>Peut améliorer</button><button data-note="3"><i>😊</i>Satisfait</button></div><textarea class="rate-txt" maxlength="500" rows="2" placeholder="Pourquoi ? (facultatif : expliquez votre satisfaction ou votre mécontentement)"></textarea></div>`).join('')
 : '<p class="muted">Merci pour votre évaluation !</p>');
 box.querySelectorAll('.rate button').forEach(b => b.addEventListener('click', async () => {
-try { await api('client', 'rate', { method: 'POST', data: { t: T, cible: b.closest('.rate').dataset.cible, note: +b.dataset.note } }); maj(); } catch (e) { toast(e.message); }
+const rem = (b.closest('.rate').querySelector('.rate-txt')?.value || '').trim();
+try { await api('client', 'rate', { method: 'POST', data: { t: T, cible: b.closest('.rate').dataset.cible, note: +b.dataset.note, remarque: rem } }); maj(); } catch (e) { toast(e.message); }
 }));
 }
 function majTrajetLivreur(liv, dest) {

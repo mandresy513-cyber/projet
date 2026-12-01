@@ -7,7 +7,7 @@
   const map = makeMap('map');
   const layer = L.layerGroup().addTo(map), layerRoute = L.layerGroup().addTo(map);
   const store = {};
-  let S = null, here = null, selected = null, routeKey = '', lastRouteAt = 0, fittedOnce = false, lastSent = 0, watching = false;
+  let S = null, here = null, selected = null, routeKey = '', lastRouteAt = 0, fittedOnce = false, lastSent = 0, watching = false, routeSeq = 0;
   const deadlines = {}, announced = new Set();
   const post = (a, data) => api('livreur', a, { method: 'POST', data });
   const SERVICE = { colis: 'Colis', achat: 'Achat pour compte', deplacement: 'Déplacement' };
@@ -246,7 +246,9 @@ function demarrerGPS() {
     const key = `${m.id}:${m.recupere_le ? 'B' : 'A'}`;
     if (!force && key === routeKey && Date.now() - lastRouteAt < 20000) return;
     routeKey = key; lastRouteAt = Date.now();
+    const seq = ++routeSeq;   // évite que la réponse d'une ancienne route (vers A) n'écrase la nouvelle (vers B)
     const line = await route(from, to);
+    if (seq !== routeSeq) return;
     layerRoute.clearLayers();
     L.polyline(line || [from, to], { color: '#BC5719', weight: 6, opacity: .9, dashArray: line ? null : '8 8' }).addTo(layerRoute);
     if (force) map.fitBounds(L.latLngBounds([from, to]).pad(0.3));

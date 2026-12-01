@@ -191,7 +191,7 @@ try {
         foreach (['depart_lat', 'depart_lng', 'arrivee_lat', 'arrivee_lng', 'client_lat', 'client_lng'] as $k) if ($out[$k] !== null) $out[$k] = (float)$out[$k];
         unset($out['id'], $out['operateur_id'], $out['livreur_id'], $out['client_tel']);
         $out['livreur'] = null;
-        if ($c['livreur_id'] && $c['statut'] === 'en_cours') {
+        if ($c['livreur_id'] && in_array($c['statut'], ['affectee', 'en_cours', 'livree'], true)) {
             $st = $pdo->prepare("SELECT u.prenom, u.nom, u.telephone, u.photo_profil FROM livreurs l JOIN utilisateurs u ON u.id=l.utilisateur_id WHERE l.id=?");
             $st->execute([$c['livreur_id']]);
             $out['livreur'] = $st->fetch() ?: null;
@@ -250,7 +250,9 @@ try {
             ? $pdo->query("SELECT utilisateur_id FROM livreurs WHERE id=" . (int)$c['livreur_id'])->fetchColumn()
             : $c['operateur_id'];
         if (!$target) json_out(['error' => 'Aucune personne à évaluer.'], 422);
-        $pdo->prepare("INSERT IGNORE INTO evaluations (commande_id,cible,cible_user_id,note) VALUES (?,?,?,?)")->execute([$c['id'], $cible, $target, $note]);
+        $remarque = mb_substr(trim((string)($d['remarque'] ?? '')), 0, 500) ?: null;
+        $pdo->prepare("INSERT IGNORE INTO evaluations (commande_id,cible,cible_user_id,note,remarque) VALUES (?,?,?,?,?)")
+            ->execute([$c['id'], $cible, $target, $note, $remarque]);
         json_out(['ok' => true]);
     }
 

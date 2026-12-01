@@ -79,7 +79,13 @@ try {
                 . implode(',', array_map('intval', array_column($commandes, 'id'))) . ") ORDER BY id")->fetchAll();
             foreach ($r as $x) $byCmd[$x['commande_id']][] = $x;
         }
-        foreach ($commandes as &$cm) $cm['articles'] = $byCmd[$cm['id']] ?? [];
+        $evals = [];
+        if ($commandes) {
+            $r = $pdo->query("SELECT commande_id, cible, note, remarque FROM evaluations WHERE commande_id IN ("
+                . implode(',', array_map('intval', array_column($commandes, 'id'))) . ") ORDER BY id")->fetchAll();
+            foreach ($r as $x) $evals[$x['commande_id']][] = $x;
+        }
+        foreach ($commandes as &$cm) { $cm['articles'] = $byCmd[$cm['id']] ?? []; $cm['evaluations'] = $evals[$cm['id']] ?? []; }
         unset($cm);
 
         foreach ($livreurs as &$l) {
@@ -100,7 +106,8 @@ try {
             'livrees_jour' => $pdo->query("SELECT COUNT(*) FROM commandes WHERE statut='livree' AND DATE(livree_le)=CURDATE()")->fetchColumn(),
             'par_jour' => $pdo->query("SELECT DATE(livree_le) AS jour, COUNT(*) AS n FROM commandes WHERE statut='livree' AND livree_le >= (CURDATE() - INTERVAL 6 DAY) GROUP BY jour ORDER BY jour")->fetchAll(),
             'satisfaction' => $pdo->query("SELECT e.cible, u.prenom, u.nom, COUNT(*) AS n, ROUND(AVG(e.note),2) AS moy,
-                                SUM(e.note=3) AS s3, SUM(e.note=2) AS s2, SUM(e.note=1) AS s1
+                                SUM(e.note=3) AS s3, SUM(e.note=2) AS s2, SUM(e.note=1) AS s1,
+                                SUBSTRING(GROUP_CONCAT(e.remarque SEPARATOR ' | '), 1, 400) AS remarques
                                 FROM evaluations e JOIN utilisateurs u ON u.id=e.cible_user_id GROUP BY e.cible, e.cible_user_id ORDER BY e.cible, moy DESC")->fetchAll(),
         ];
         $types = $pdo->query("SELECT t.*, (SELECT COUNT(*) FROM partenaires p WHERE p.type_id=t.id) AS nb_partenaires FROM types_partenaires t ORDER BY t.systeme DESC, t.nom")->fetchAll();

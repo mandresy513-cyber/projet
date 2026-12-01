@@ -200,6 +200,7 @@ CREATE TABLE IF NOT EXISTS evaluations (
   cible         ENUM('livreur','operateur') NOT NULL,
   cible_user_id INT UNSIGNED NOT NULL,
   note          TINYINT NOT NULL,
+  remarque      VARCHAR(500) NULL,
   cree_le       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (commande_id, cible),
   FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE
