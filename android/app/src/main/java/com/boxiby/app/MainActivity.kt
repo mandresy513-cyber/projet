@@ -47,6 +47,12 @@ class MainActivity : AppCompatActivity() {
             else Toast.makeText(this, "Localisation refusée : la carte ne pourra pas vous placer.", Toast.LENGTH_LONG).show()
         }
 
+    private val microPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { accord ->
+            if (accord) web.reload()
+            else Toast.makeText(this, "Micro refusé : les appels via BOXIBY sont impossibles, utilisez votre SIM.", Toast.LENGTH_LONG).show()
+        }
+
     private val selectionFichier =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val callback = filePathCallback
@@ -148,7 +154,15 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onPermissionRequest(request: PermissionRequest) {
-                runOnUiThread { request.grant(request.resources) }
+                runOnUiThread {
+                    if (request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
+                        ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        microPermission.launch(Manifest.permission.RECORD_AUDIO)
+                        return@runOnUiThread
+                    }
+                    request.grant(request.resources)
+                }
             }
         }
 
