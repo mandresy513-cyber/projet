@@ -233,11 +233,19 @@ if (c.statut === 'annulee') { box.hidden = true; return; }
 const cibles  = [['livreur', c.a_livreur_note ? 'le livreur' : null], ['operateur', c.operateur ?  `l'opérateur (${esc(c.operateur)})`  : null]].filter(x => x[1]);
 const todo = cibles.filter(x => !c.evalue.includes(x[0]));
 const montreRate = c.statut === 'livree' && cibles.length;
+// Correctif : on sauvegarde les textes en cours de saisie avant de reconstruire la page,
+// pour ne rien effacer quand l'actualisation automatique passe toutes les 3 secondes.
+const anciens = {};
+box.querySelectorAll('.rate[data-cible]').forEach(r => { anciens[r.dataset.cible] = r.querySelector('.rate-txt')?.value || ''; });
+const ancienRetour = $('#retour-txt')?.value || '';
 box.hidden = false;
 box.innerHTML = (montreRate
 ? '<h3>Votre satisfaction</h3>' + (todo.length ? todo.map(([k, lbl]) =>  `<div class="rate" data-cible="${k}"><p>Comment évaluez-vous ${lbl} ?</p><div class="smileys"><button data-note="1"><i>😞</i>Pas satisfait</button><button data-note="2"><i>😐</i>Peut améliorer</button><button data-note="3"><i>😊</i>Satisfait</button></div><textarea class="rate-txt" maxlength="500" rows="2" placeholder="Pourquoi ? (facultatif : expliquez votre satisfaction ou votre mécontentement)"></textarea></div>`).join('')
 : '<p class="muted">Merci pour votre évaluation !</p>') : '')
 + `<div class="rate" style="margin-top:10px"><p>${montreRate ? 'Un problème ou une remarque à nous signaler ?' : 'Une question, un problème, une remarque ?'} Écrivez à BOXIBY :</p><textarea id="retour-txt" class="rate-txt" maxlength="1000" rows="3" placeholder="Votre message pour l\'équipe BOXIBY…"></textarea><button type="button" class="btn primary small" id="btn-retour" style="margin-top:8px">📨 Envoyer à BOXIBY</button></div>`;
+// Correctif : on remet les textes sauvegardés.
+box.querySelectorAll('.rate[data-cible]').forEach(r => { const ta = r.querySelector('.rate-txt'); if (ta && anciens[r.dataset.cible]) ta.value = anciens[r.dataset.cible]; });
+const rt = $('#retour-txt'); if (rt && ancienRetour) rt.value = ancienRetour;
 box.querySelectorAll('.rate button[data-note]').forEach(b => b.addEventListener('click', async () => {
 const rem = (b.closest('.rate').querySelector('.rate-txt')?.value || '').trim();
 try { await api('client', 'rate', { method: 'POST', data: { t: T, cible: b.closest('.rate').dataset.cible, note: +b.dataset.note, remarque: rem } }); maj(); } catch (e) { toast(e.message); }
@@ -325,5 +333,8 @@ share.checked = localStorage.getItem('bx-share') === 'on';
 if (share.checked) startShare();
 else $('#geo-msg').textContent = 'Le partage de votre position est désactivé. Cochez la case pour que le livreur vous retrouve plus facilement.';
 maj();
-setInterval(() => { if (!document.hidden) maj(); }, 3000);
+// Correctif : actualisation automatique (3 s) mise en PAUSE quand le client écrit dans un champ
+// ou pendant un appel — la localisation du livreur redevient immédiatement en direct dès qu'il quitte le champ.
+const saisieEnCours = () => ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+setInterval(() => { if (!document.hidden && !saisieEnCours() && !appelEnCours) maj(); }, 3000);
 })();
