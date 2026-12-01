@@ -192,7 +192,7 @@ try {
         unset($out['id'], $out['operateur_id'], $out['livreur_id'], $out['client_tel']);
         $out['livreur'] = null;
         if ($c['livreur_id'] && in_array($c['statut'], ['affectee', 'en_cours', 'livree'], true)) {
-            $st = $pdo->prepare("SELECT u.prenom, u.nom, u.telephone, u.photo_profil FROM livreurs l JOIN utilisateurs u ON u.id=l.utilisateur_id WHERE l.id=?");
+            $st = $pdo->prepare("SELECT u.id AS user_id, u.prenom, u.nom, u.telephone, u.photo_profil FROM livreurs l JOIN utilisateurs u ON u.id=l.utilisateur_id WHERE l.id=?");
             $st->execute([$c['livreur_id']]);
             $out['livreur'] = $st->fetch() ?: null;
             if ($out['livreur']) $out['livreur']['position'] = last_pos((int)$c['livreur_id']);

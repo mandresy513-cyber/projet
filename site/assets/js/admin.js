@@ -377,9 +377,61 @@ $('#assign-ok').addEventListener('click', async () => {
 });
 $$('.tab').forEach(b => b.addEventListener('click', () => {
     $$('.tab').forEach(x => x.classList.toggle('active', x === b));
-    ['commandes', 'livreurs', 'clients', 'partenaires', 'paiements', 'stats'].forEach(n => ($('#tab-' + n).hidden = n !== b.dataset.tab));
+    ['commandes', 'livreurs', 'clients', 'partenaires', 'paiements', 'stats', 'appels'].forEach(n => ($('#tab-' + n).hidden = n !== b.dataset.tab));
     if (b.dataset.tab === 'paiements') chargerPaiements();
+    if (b.dataset.tab === 'appels') chargerAppels();
 }));
+
+/* ---------- Journal des appels (SIM + via application) ---------- */
+async function chargerAppels() {
+    const box = $('#list-appels');
+    if (!box) return;
+    try {
+        const r = await api('appel', 'journal');
+        const STAT = { sonne: ['warn', 'Sonnerie…'], en_cours: ['ok', 'En cours'], terminee: ['', 'Terminé'], manque: ['warn', 'Manqué'], refusee: ['warn', 'Refusé'] };
+        const dj = (s) => s ? `${s.slice(8, 10)}/${s.slice(5, 7)} ${s.slice(11, 16)}` : '';
+        const dur = (n) => +n ? `${Math.floor(n / 60)} min ${+n % 60} s` : '';
+        box.innerHTML = r.appels.length ? r.appels.map(a => {
+            const st = STAT[a.statut] || ['', a.statut];
+            return `<div class="card row">
+<div class="grow">
+<div class="name">${esc(a.de_nom)} <span class="badge ${st[0]}">${st[1]}</span> ${a.canal === 'sim' ? '<span class="badge">Via SIM</span>' : '<span class="badge ok">Via BOXIBY</span>'}</div>
+<div class="sub">${esc(a.de_role)} → ${esc(a.vers_role)}${a.vers_prenom ? ' (' + esc(a.vers_prenom) + ' ' + esc(a.vers_nom) + ')' : ''}${a.reference ? ' · commande ' + esc(a.reference) : ''} · ${dj(a.cree_le)}${a.repondu_le ? ' · décroché ' + dj(a.repondu_le) : ''}${dur(a.duree_sec) ? ' · ' + dur(a.duree_sec) : ''}</div>
+</div>
+${a.pos_lat != null ? `<button class="btn ghost small" data-localise-appel="${a.id}" data-lat="${a.pos_lat}" data-lng="${a.pos_lng}" data-nom="${esc(a.de_nom)}">📍 Localiser</button>` : ''}
+<button class="btn ghost small" data-suppr-appel="${a.id}" title="Supprimer du journal">🗑️</button>
+</div>`;
+        }).join('') : '<p class="empty">Aucun appel enregistré pour le moment.</p>';
+    } catch (e) { box.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+}
+
+document.addEventListener('click', async (e) => {
+    const loc = e.target.closest('[data-localise-appel]');
+    if (loc) return carteAppel(loc.dataset);
+    const sup = e.target.closest('[data-suppr-appel]');
+    if (sup) {
+        if (!confirm('Supprimer cet appel du journal ?')) return;
+        try { await api('appel', 'supprimer', { method: 'POST', data: { id: +sup.dataset.supprAppel } }); chargerAppels(); } catch (er) { toast(er.message); }
+    }
+});
+
+function carteAppel(ds) {
+    let dlg = $('#dlg-carte-appel');
+    if (!dlg) {
+        dlg = document.createElement('dialog');
+        dlg.id = 'dlg-carte-appel';
+        dlg.innerHTML = '<div class="card" style="max-width:430px"><h3 id="cap-titre" style="margin-top:0">Position de l\'appelant</h3><div id="cap-map" style="height:300px;border-radius:10px"></div><div class="sub" id="cap-co" style="margin-top:6px"></div><div style="text-align:right;margin-top:8px"><button class="btn ghost small" id="cap-fermer">Fermer</button></div></div>';
+        document.body.appendChild(dlg);
+        dlg.querySelector('#cap-fermer').addEventListener('click', () => dlg.close());
+    }
+    dlg.querySelector('#cap-titre').textContent = `Position : ${ds.nom || 'appelant'}`;
+    dlg.querySelector('#cap-co').textContent = `${(+ds.lat).toFixed(5)}, ${( +ds.lng).toFixed(5)}`;
+    dlg.showModal();
+    const map = L.map('cap-map').setView([+ds.lat, +ds.lng], 16);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+    L.marker([+ds.lat, +ds.lng]).addTo(map);
+    dlg.addEventListener('close', () => map.remove(), { once: true });
+}
 $('#chips-cmd').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (!c) return; $$('#chips-cmd .chip').forEach(x => x.classList.toggle('active', x === c)); fCmd = c.dataset.f; refresh(); });
 $('#chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (!c) return; $$('#chips .chip').forEach(x => x.classList.toggle('active', x === c)); fCli = c.dataset.f; refresh(); });
 function syncLogoTheme() {

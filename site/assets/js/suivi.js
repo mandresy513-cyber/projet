@@ -52,6 +52,14 @@ function creerModalAppel() {
 }
 
 function lancerAppel(telephone, nom, role) {
+    if (window.boxibyAppel) {
+        return window.boxibyAppel.choisir({
+            telephone, nom,
+            vers_role: role === 'livreur' ? 'livreur' : 'admin',
+            vers_user_id: role === 'livreur' ? (window.BXC_LIVREUR_UID || '') : '',
+            commande_id: C?.id || '',
+        });
+    }
     if (!telephone) { toast('Numéro non disponible'); return; }
     const choixSim = confirm(`Appeler ${nom} ?\n\nOK = SIM 1 (par défaut)\nAnnuler = SIM 2`);
     creerModalAppel();
@@ -151,11 +159,11 @@ const act = [];
  }));
  const L1 = c.livreur;
  $('#box-livreur').hidden = !L1;
- if (L1) $('#box-livreur').innerHTML = `<div class="row">
+ if (L1) { window.BXC_LIVREUR_UID = L1.user_id || ''; $('#box-livreur').innerHTML = `<div class="row">
    <div class="avatar xl">${L1.photo_profil ? `<img src="${esc(url(L1.photo_profil))}" alt="">` : `<span>${esc(initiales(L1.prenom, L1.nom))}</span>`}</div>
    <div class="grow"><div class="name">Votre livreur : ${esc(L1.prenom)} ${esc(L1.nom)}</div>
      <div class="sub">${L1.position ? (L1.position.live ? '<b class="ok-t">Position en direct</b> sur la carte' : `Dernière position connue ${ago(L1.position.age)} (pas en direct)`) : 'Position pas encore disponible'}</div></div>
-   <button class="btn primary" onclick="appelerLivreur('${esc(L1.telephone)}','${esc(L1.prenom)} ${esc(L1.nom)}')">Appeler</button></div>`;
+   <button class="btn primary" onclick="appelerLivreur('${esc(L1.telephone)}','${esc(L1.prenom)} ${esc(L1.nom)}')">Appeler</button></div>`; }
  const bc = $('#box-compte');
  bc.hidden = !c.compte_sans_mdp;
  if (c.compte_sans_mdp && !bc.dataset.ready) {

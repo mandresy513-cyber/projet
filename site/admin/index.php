@@ -26,7 +26,7 @@ $ini = htmlspecialchars(mb_strtoupper(mb_substr($admin['prenom'], 0, 1) . mb_sub
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="../assets/css/style.css">
 </head>
-<body>
+<body data-appel-role="admin" data-appel-uid="<?= (int)$admin['id'] ?>">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
@@ -99,6 +99,7 @@ Changer mon mot de passe
 <button class="tab" data-tab="partenaires">Partenaires</button>
 <button class="tab" data-tab="paiements">Paiements</button>
 <button class="tab" data-tab="stats">Statistiques</button>
+<button class="tab" data-tab="appels">Appels</button>
 </nav>
 <button id="btn-add" class="btn primary" type="button">+ Ajouter un livreur</button>
 </div>
@@ -149,6 +150,11 @@ Changer mon mot de passe
 </div>
 
 <div id="tab-stats" class="tab-body" hidden></div>
+
+<div id="tab-appels" class="tab-body" hidden>
+<p class="muted small-t">Journal de tous les appels passés via BOXIBY (application ou SIM) : qui a appelé qui, quand, durée, et position de l'appelant pour les appels de clients. Vous pouvez supprimer une ligne.</p>
+<div id="list-appels"><p class="muted">Chargement…</p></div>
+</div>
 </section>
 </main>
 
@@ -369,5 +375,6 @@ Changer mon mot de passe
 <script>window.BASE = '../'; window.BX = { me: <?= (int)$admin['id'] ?> };</script>
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/admin.js"></script>
+<script src="../assets/js/appels.js"></script>
 </body>
 </html>

@@ -1873,3 +1873,7 @@ dialog.wide { width: min(860px, 96vw); max-height: 92vh; overflow-y: auto; }
 /* Preuves de livraison : photo du colis + signature du client (cartes admin) */
 .preuves { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .preuves img { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
+
+/* Choix du canal d'appel : BOXIBY (internet) ou SIM */
+.appel-choix { display: flex; flex-direction: column; gap: 8px; min-width: 240px; }
+.appel-choix .btn small { display: block; font-size: 11px; opacity: .75; font-weight: 400; }

@@ -219,3 +219,36 @@ FROM utilisateurs u
 LEFT JOIN commandes c ON c.client_tel = u.telephone
 WHERE u.role = 'client'
 GROUP BY u.id;
+
+-- Journal et signalisation des appels (SIM et via application)
+CREATE TABLE IF NOT EXISTS appels (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  commande_id INT UNSIGNED NULL,
+  de_role     ENUM('client','livreur','admin') NOT NULL,
+  de_nom      VARCHAR(120) NOT NULL,
+  de_user_id  INT UNSIGNED NULL,
+  vers_role   ENUM('client','livreur','admin') NOT NULL,
+  vers_user_id INT UNSIGNED NULL,
+  canal       ENUM('application','sim') NOT NULL DEFAULT 'application',
+  statut      ENUM('sonne','en_cours','terminee','manque','refusee') NOT NULL DEFAULT 'sonne',
+  duree_sec   INT UNSIGNED NOT NULL DEFAULT 0,
+  offre       LONGTEXT NULL,
+  reponse     LONGTEXT NULL,
+  pos_lat     DOUBLE NULL,
+  pos_lng     DOUBLE NULL,
+  cree_le     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  repondu_le  DATETIME NULL,
+  INDEX idx_vers (vers_role, vers_user_id, statut),
+  INDEX idx_cmd (commande_id),
+  CONSTRAINT fk_appel_cmd FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS appels_candidats (
+  id      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  appel_id INT UNSIGNED NOT NULL,
+  cote    ENUM('de','vers') NOT NULL,
+  donnee  TEXT NOT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_appel (appel_id, cote),
+  CONSTRAINT fk_cand_appel FOREIGN KEY (appel_id) REFERENCES appels(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -25,7 +25,7 @@ $ini = htmlspecialchars(mb_strtoupper(mb_substr($me['prenom'], 0, 1) . mb_substr
   <link rel="stylesheet" href="../assets/css/style.css">
   <script>try{if(localStorage.getItem('bx-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
-<body>
+<body data-appel-role="livreur" data-appel-uid="<?= (int)$me['uid'] ?>">
 <header class="topbar">
   <div class="logo-plate">
   <img
@@ -81,5 +81,6 @@ $ini = htmlspecialchars(mb_strtoupper(mb_substr($me['prenom'], 0, 1) . mb_substr
 <script>window.BASE = '../';</script>
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/livreur.js"></script>
+<script src="../assets/js/appels.js"></script>
 </body>
 </html>

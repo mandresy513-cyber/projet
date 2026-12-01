@@ -56,6 +56,15 @@ function creerModalAppel() {
     return appelModal;
 }
 function lancerAppel(telephone, nom, role) {
+    if (window.boxibyAppel) {
+        const mission = S?.missions.find(x => x.id == selected);
+        return window.boxibyAppel.choisir({
+            telephone, nom,
+            vers_role: role === 'client' ? 'client' : 'admin',
+            vers_user_id: role === 'client' ? (mission?.client_user_id || '') : '',
+            commande_id: mission?.id || '',
+        });
+    }
     if (!telephone) return toast('Numéro non disponible');
     const choixSim = confirm(`Appeler ${nom} ?\nOK = SIM 1 · Annuler = SIM 2`);
     creerModalAppel();

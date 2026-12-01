@@ -33,7 +33,7 @@ try {
 <link rel="stylesheet" href="assets/css/style.css">
 <script>try{if(localStorage.getItem('bx-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
-<body>
+<body data-appel-role="client" data-appel-token="<?= htmlspecialchars($t) ?>">
 <header class="topbar">
 <a class="logo-plate" href="index.php"><img src="assets/img/logo.png" alt="BOXIBY Madagascar"></a>
 <h1 class="topbar-title">Suivi de ma commande</h1>
@@ -86,5 +86,6 @@ try {
 <script>window.BX = { token: <?= json_encode($t) ?> };</script>
 <script src="assets/js/common.js"></script>
 <script src="assets/js/suivi.js"></script>
+<script src="assets/js/appels.js"></script>
 </body>
 </html>
