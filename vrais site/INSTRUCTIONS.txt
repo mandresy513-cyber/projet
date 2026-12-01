@@ -1,0 +1,165 @@
+════════════════════════════════════════════════════════════════
+  BOXIBY MADAGASCAR — INSTRUCTIONS D'UTILISATION DE L'APPLICATION
+════════════════════════════════════════════════════════════════
+
+Site : https://boxiby.mg
+Cette application a 3 côtés : CLIENT, ADMIN et LIVREUR.
+Lisez la partie qui vous concerne.
+
+────────────────────────────────────────────────────────────────
+1. POUR LE CLIENT (commander une livraison)
+────────────────────────────────────────────────────────────────
+
+A. Passer une commande
+   1) Ouvrez https://boxiby.mg (ou l'application BOXIBY sur Android).
+   2) Choisissez le service :
+      • « Livraison de colis » (express ou planifiée)
+      • « Achat pour compte » (le livreur achète pour vous)
+      • « Déplacement » (transport de personnes)
+   3) Suivez les 5 étapes :
+      Étape 1 : le détail de la commande
+      Étape 2 : la date souhaitée (si achat ou course planifiée)
+      Étape 3 : placez les points A (départ) et B (arrivée) sur la carte
+                — tapez l'adresse (des suggestions apparaissent),
+                  ou utilisez « Ma position », ou cliquez sur la carte
+      Étape 4 : vos coordonnées (prénom, nom, téléphone 10 chiffres)
+      Étape 5 : récapitulatif, choix du paiement, puis « Envoyer ».
+   4) Notez bien votre RÉFÉRENCE de commande (ex. BX-XXXX) :
+      elle sert à suivre le colis.
+
+B. Cas spécial : PHARMACIE (ordonnance obligatoire)
+   • Si vous achetez dans une PHARMACIE : prenez une PHOTO de votre
+     ordonnance (ou joignez un fichier) + écrivez les médicaments
+     dans le formulaire. C'est OBLIGATOIRE.
+   • Pour les autres boutiques (magasin, restaurant, autre
+     fournisseur) : PAS de photo à envoyer. Si l'admin a créé un
+     catalogue, les articles avec photos s'affichent et vous
+     choisissez ceux que vous voulez.
+
+C. Paiement Mobile Money (MVola, Orange Money, Airtel)
+   • Choisissez « Mobile Money » à l'étape 5 (ou depuis la page de
+     suivi), puis appuyez sur le bouton de votre opérateur.
+   • Le code USSD part automatiquement de VOTRE téléphone :
+      MVola   : #111*1*2*1*<numéro BOXIBY>*<montant>#
+      Airtel  : *436*2*1*1*<numéro BOXIBY>*<montant>#
+      Orange  : #144*1*1*<numéro BOXIBY>*<montant>#
+   • Validez sur votre téléphone avec votre code secret.
+   • Sur PC, le code s'affiche : composez-le sur votre téléphone.
+   • Après vérification, l'admin confirme : votre suivi affiche
+     « Déjà payé ✔ (Mobile Money) ».
+   • Si le bouton dit que le prix n'est pas encore confirmé :
+     attendez que BOXIBY confirme le montant, puis réessayez.
+
+D. Suivre ma commande (page Suivi)
+   • La carte montre le livreur bouger EN DIRECT (GPS, mis à jour
+     toutes les 3 secondes) et le trajet qu'il suit.
+   • Quand le livreur récupère le colis, le trajet se met
+     automatiquement vers chez vous.
+   • Quand l'admin change le montant (prix corrigé), le nouveau
+     montant s'affiche ici.
+   • Si la commande est annulée par l'admin, vous le voyez aussi.
+
+E. Votre satisfaction (à la fin de la livraison)
+   • Trois émojis : 😀 satisfait · 😐 moyen · 😡 pas satisfait.
+   • En dessous, un formulaire « Votre remarque » : écrivez pourquoi
+     vous êtes satisfait ou pas, puis appuyez sur
+     « Envoyer ma remarque à BOXIBY ».
+   • Votre note + remarque arrivent directement dans l'admin.
+   • Astuce : la page se rafraîchit toute seule, mais si vous êtes
+     en train d'écrire, elle attend que vous finissiez — rien ne
+     s'efface.
+
+F. Installer l'application sur le téléphone
+   • Android : ouvrez boxiby.mg dans Chrome → menu ⋮ →
+     « Ajouter à l'écran d'accueil ». Ou utilisez l'APK BOXIBY.
+   • iPhone : ouvrez boxiby.mg dans Safari → bouton Partager ⬆ →
+     « Sur l'écran d'accueil ». C'est une PWA : icône + plein écran
+     comme une vraie application.
+
+────────────────────────────────────────────────────────────────
+2. POUR L'ADMIN (gérer BOXIBY)
+────────────────────────────────────────────────────────────────
+
+Connexion : https://boxiby.mg/admin (compte admin créé à
+l'installation, mot de passe changé dans « Mon compte »).
+
+• TABLEAU DE BORD : chiffres du jour + dernières commandes.
+• COMMANDES : voir toutes les commandes, affecter un livreur,
+  confirmer ou corriger le PRIX FINAL (si le prix du client est
+  faux, l'admin le corrige — le client le voit tout de suite dans
+  son suivi ; si le client refuse, l'admin annule la course et elle
+  disparaît du livreur et du suivi du client).
+• « DÉJÀ PAYÉ ✔ » : badge vert visible sur les commandes payées
+  (Mobile Money confirmé). L'admin peut aussi le cocher/décocher
+  à la main (paiement en espèces reçu).
+• PAIEMENTS : la liste des paiements Mobile Money. Appuyez sur
+  « Confirmer » quand l'argent est bien reçu sur le numéro BOXIBY.
+• NUMÉROS MOBILE MONEY : onglet Paiements → configurer les 3
+  numéros (MVola, Orange, Airtel). ⚠️ Sans numéros, les boutons
+  « Payer » des clients ne marchent pas. Seul le PREMIER admin
+  (le plus ancien compte) peut modifier les numéros ; les autres
+  admins peuvent seulement les voir.
+• CATALOGUE / PARTENAIRES : créer les partenaires et leurs
+  articles (avec photos) pour que les clients choisissent.
+• LIVREURS : créer les comptes livreur, les activer/désactiver.
+• SATISFACTION CLIENT : les émojis + remarques envoyés par les
+  clients apparaissent dans les commandes — lisez-les pour
+  améliorer le service.
+• PHOTOS DE LIVRAISON : la photo du colis livré et la signature du
+  client (envoyées par le livreur) sont visibles dans la fiche de
+  la commande.
+
+────────────────────────────────────────────────────────────────
+3. POUR LE LIVREUR
+────────────────────────────────────────────────────────────────
+
+Connexion : https://boxiby.mg/livreur (compte créé par l'admin).
+
+• Vous recevez les nouvelles missions avec un SON : acceptez dans
+  les 3 minutes sinon la mission repart à un autre livreur.
+• Activez votre GPS (bouton « Ma position ») : le client voit
+  votre trajet en direct.
+• Sur la mission vous voyez : A (où prendre) et B (où livrer), le
+  montant, et s'il faut encaisser de l'argent ou si c'est
+  « Déjà payé ✔ ».
+• Si le prix que doit payer le client est faux : appelez l'ADMIN
+  (pas le client). L'admin corrige le montant, appelle le client :
+  • client d'accord → la mission affiche « C'est réglé »,
+    continuez normalement ;
+  • client pas d'accord → l'admin annule la course, la mission
+    disparaît toute seule.
+• À la livraison : prenez la PHOTO du colis livré + faites signer
+  le CLIENT sur l'écran (signature). Les deux partent dans l'admin.
+• Si le client vous note (émoji + remarque), l'admin le voit.
+
+────────────────────────────────────────────────────────────────
+4. PROBLÈMES FRÉQUENTS
+────────────────────────────────────────────────────────────────
+
+• « Le bouton Payer ne fait rien » → les numéros Mobile Money ne
+  sont pas encore configurés dans l'admin (onglet Paiements), ou
+  le prix n'est pas encore confirmé par BOXIBY.
+• « La page ne change pas / ancienne version » → appuyez sur
+  Ctrl + F5 (ordinateur) ou videz le cache du navigateur.
+• « Ma position est fausse de plusieurs km » → activez le GPS du
+  téléphone et autorisez la localisation précise dans le
+  navigateur.
+• « L'appel ne marche pas sur PC » → les appels marchent sur le
+  téléphone (l'app Android compose le numéro toute seule).
+• Rien ne s'affiche → vérifiez que vous avez une connexion
+  internet (l'application consomme très peu de données : environ
+  1 à 5 Mo par heure d'utilisation, GPS inclus).
+
+────────────────────────────────────────────────────────────────
+5. SÉCURITÉ — À FAIRE UNE FOIS LE SITE EN LIGNE
+────────────────────────────────────────────────────────────────
+
+1) Supprimez du serveur : install.php, creer_admin.php
+   (et toute archive .rar/.zip contenant config.php).
+2) Ne partagez JAMAIS le mot de passe de config.php.
+3) Changez les mots de passe des 4 comptes admin créés à
+   l'installation (Menu → Mon compte → Changer le mot de passe).
+4) Le site doit être en HTTPS (cadenas 🔒 dans le navigateur).
+
+Contact BOXIBY : bouton « ! » vert en bas de chaque page.
+════════════════════════════════════════════════════════════════
