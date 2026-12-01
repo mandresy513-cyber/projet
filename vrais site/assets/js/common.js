@@ -423,8 +423,6 @@ const I_CARTE = ico('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 
 const I_SMILE_OK = ico('<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>');
 const I_SMILE_MOYEN = ico('<circle cx="12" cy="12" r="9"/><path d="M8.5 15.5h7"/><path d="M9 9.5h.01M15 9.5h.01"/>');
 const I_SMILE_PAS = ico('<circle cx="12" cy="12" r="9"/><path d="M8.5 16a4.5 4.5 0 0 1 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>');
-const I_ANDROID = ico('<rect x="6" y="9.5" width="12" height="10" rx="5"/><path d="M8.5 6.5 7 4.5M15.5 6.5 17 4.5"/><path d="M10 13h.01M14 13h.01"/>');
-const I_POMME = ico('<path d="M12 7.5C10.8 5.4 8.6 4.6 6.6 5.4 3.9 6.5 3.2 10 4.6 13.4c1.2 2.9 2.9 5.6 4.7 5.6.9 0 1.4-.6 2.7-.6s1.8.6 2.7.6c1.8 0 3.5-2.7 4.7-5.6 1.4-3.4.7-6.9-2-8-2-.8-4.2 0-5.4 2.1z"/><path d="M12 7.5c0-2.2 1.2-4 3.2-4.5"/>');
 const I_CHECK = ico('<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/>');
 const PAGES = [
   { couverture: true, html: `
@@ -456,11 +454,7 @@ const PAGES = [
   { titre: '4 · Suivi en direct + satisfaction', html: `
     <p>${I_CARTE} Sur la page <b>Suivi</b>, le livreur bouge <b>en direct</b> (GPS, toutes les 3 secondes) et vous voyez son trajet.</p>
     <p>À la fin de la livraison, donnez votre satisfaction : <b>${I_SMILE_OK} satisfait · ${I_SMILE_MOYEN} moyen · ${I_SMILE_PAS} pas satisfait</b>, écrivez votre <b>remarque</b> (pourquoi vous êtes content ou pas) et appuyez sur <b>« Envoyer ma remarque à BOXIBY »</b> — elle arrive directement à l'admin.</p>` },
-  { titre: '5 · Installez l\'application', html: `
-    <ul class="bx-gd-liste">
-      <li>${I_ANDROID} <b>Android</b> : Chrome → menu ⋮ → « Ajouter à l'écran d'accueil » (ou l'APK BOXIBY).</li>
-      <li>${I_POMME} <b>iPhone</b> : Safari → Partager ⬆ → « Sur l'écran d'accueil ».</li>
-    </ul>
+  { titre: '5 · Fin du guide', html: `
     <p>${I_CHECK} C'est tout ! Ce bouton <b>« ? »</b> reste en haut à côté du mode sombre : touchez-le pour rouvrir ce guide quand vous voulez.</p>
     <p class="bx-gd-astuce">Le guide se rouvre aussi tout seul si vous effacez l'historique du navigateur.</p>` },
 ];
