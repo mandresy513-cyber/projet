@@ -407,3 +407,188 @@ voile.addEventListener('click', (e) => { if (e.target === voile) ferme(); });
 voile.querySelector('.bx-ap-fermer').addEventListener('click', ferme);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ferme(); });
 })();
+
+/* ============ GUIDE D'UTILISATION — livre animé (pages qui se tournent) ============ */
+(() => {
+'use strict';
+const CLE = 'bx-guide-v1';
+const PAGES = [
+  { couverture: true, html: `
+    <div class="bx-gd-couv">
+      <img src="assets/img/logo.png" alt="BOXIBY" onerror="this.style.display='none'">
+      <h1>Bienvenue sur<br>BOXIBY !</h1>
+      <p>Voici le guide de l'application en 6 petites pages.</p>
+      <p class="bx-gd-astuce">👆 Touchez <b>Suivant</b> ou glissez la page<br>avec le doigt pour la tourner comme un livre.</p>
+    </div>` },
+  { titre: '1 · Commander en 5 étapes', html: `
+    <ul class="bx-gd-liste">
+      <li><b>Étape 1 — Le service :</b> Colis, Achat pour compte ou Déplacement.</li>
+      <li><b>Étape 2 — La date :</b> souhaitée (achat ou course planifiée).</li>
+      <li><b>Étape 3 — La carte :</b> placez A (départ) et B (arrivée) : tapez l'adresse, « Ma position » ou cliquez sur la carte.</li>
+      <li><b>Étape 4 — Vos coordonnées :</b> prénom, nom, téléphone.</li>
+      <li><b>Étape 5 — Envoyer :</b> notez bien votre <b>référence</b> (ex. BX-1234) pour suivre le colis.</li>
+    </ul>` },
+  { titre: '2 · Pharmacie et catalogue', html: `
+    <p>💊 <b>PHARMACIE</b> : la photo de votre <b>ordonnance est obligatoire</b> + écrivez vos médicaments dans le formulaire.</p>
+    <p>🏪 <b>Autres boutiques</b> (magasin, restaurant, fournisseur) : <b>pas de photo à envoyer</b>. Si BOXIBY a créé un catalogue, les articles avec photos s'affichent : touchez <b>+</b> pour remplir votre panier.</p>` },
+  { titre: '3 · Payer avec Mobile Money', html: `
+    <p>Choisissez <b>Mobile Money</b> puis votre opérateur : le code part <b>tout seul</b> depuis votre compte 👇</p>
+    <ul class="bx-gd-liste">
+      <li>📱 <b>MVola</b> — #111*1*2*1*…</li>
+      <li>📱 <b>Airtel Money</b> — *436*2*1*1*…</li>
+      <li>📱 <b>Orange Money</b> — #144*1*1*…</li>
+    </ul>
+    <p>Validez avec votre code secret. Quand BOXIBY reçoit l'argent, votre suivi affiche <b>« Déjà payé ✔ »</b>. Si le prix n'est pas encore confirmé, réessayez plus tard.</p>` },
+  { titre: '4 · Suivi en direct + satisfaction', html: `
+    <p>🗺️ Sur la page <b>Suivi</b>, le livreur bouge <b>en direct</b> (GPS, toutes les 3 secondes) et vous voyez son trajet.</p>
+    <p>😊 À la fin de la livraison, donnez votre satisfaction : <b>😀 satisfait · 😐 moyen · 😡 pas satisfait</b>, écrivez votre <b>remarque</b> (pourquoi vous êtes content ou pas) et appuyez sur <b>« Envoyer ma remarque à BOXIBY »</b> — elle arrive directement à l'admin.</p>` },
+  { titre: '5 · Installez l\'application', html: `
+    <ul class="bx-gd-liste">
+      <li>🤖 <b>Android</b> : Chrome → menu ⋮ → « Ajouter à l'écran d'accueil » (ou l'APK BOXIBY).</li>
+      <li>🍎 <b>iPhone</b> : Safari → Partager ⬆ → « Sur l'écran d'accueil ».</li>
+    </ul>
+    <p>✅ C'est tout ! Ce bouton <b>« ? »</b> reste en haut à côté du mode sombre : touchez-le pour rouvrir ce guide quand vous voulez.</p>
+    <p class="bx-gd-astuce">Le guide se rouvre aussi tout seul si vous effacez l'historique du navigateur.</p>` },
+];
+
+/* --- CSS --- */
+const st = document.createElement('style');
+st.textContent = `
+.bx-gd-voile{position:fixed;inset:0;z-index:9998;background:rgba(4,12,20,.74);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .45s;padding:12px}
+.bx-gd-voile.ouvert{opacity:1;pointer-events:auto}
+.bx-gd-cadre{position:relative;width:min(520px,94vw);height:min(600px,88vh);display:flex;flex-direction:column;border-radius:18px;background:var(--card,#fff);color:var(--text,#1f2a35);box-shadow:0 26px 70px rgba(0,0,0,.55);overflow:hidden;perspective:2200px;transform:translateY(26px) scale(.96);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.bx-gd-voile.ouvert .bx-gd-cadre{transform:none}
+.bx-gd-tete{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--head-bg,#0E4169);color:#fff}
+.bx-gd-tete b{flex:1;font-size:15px}
+.bx-gd-fermer{background:rgba(255,255,255,.14);border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;display:grid;place-items:center}
+.bx-gd-fermer:hover{background:rgba(255,255,255,.28)}
+.bx-gd-scene{flex:1;position:relative;overflow:hidden;background:var(--bg,#F7F6F2)}
+.bx-gd-page{position:absolute;inset:10px 12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card,#fff);color:var(--text,#1f2a35);border:1px solid var(--line,#e3e1da);border-radius:12px;padding:20px 18px;overflow:auto;transform-origin:left center;transition:transform .9s cubic-bezier(.55,.08,.22,1),box-shadow .9s;box-shadow:0 4px 16px rgba(0,0,0,.10)}
+.bx-gd-page::before{content:'';position:absolute;top:0;bottom:0;left:0;width:16px;background:linear-gradient(to right,rgba(0,0,0,.14),transparent);pointer-events:none;border-radius:12px 0 0 12px}
+.bx-gd-page::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.20),transparent 55%);opacity:0;transition:opacity .45s}
+.bx-gd-page.bx-gd-bouge{box-shadow:0 14px 34px rgba(0,0,0,.30);z-index:99 !important}
+.bx-gd-page.bx-gd-bouge::after{opacity:1}
+.bx-gd-page.tournee{transform:rotateY(-180deg);pointer-events:none}
+.bx-gd-page h2{margin:0 0 12px;color:var(--accent-text,#0E4169);font-size:18px}
+.bx-gd-liste{margin:0;padding-left:18px}
+.bx-gd-liste li{margin:9px 0}
+.bx-gd-astuce{background:rgba(14,65,105,.07);border-left:3px solid var(--orange,#BC5719);padding:8px 10px;border-radius:6px;font-size:14px}
+.bx-gd-couv{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.bx-gd-couv img{width:130px;max-width:55%;border-radius:12px}
+.bx-gd-couv h1{margin:6px 0 0;color:var(--head-bg,#0E4169);font-size:24px}
+.bx-gd-couv p{margin:4px 0;color:var(--muted,#6b7782)}
+.bx-gd-pied{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line,#e3e1da);background:var(--card,#fff)}
+.bx-gd-pied .bx-gd-pts{flex:1;display:flex;justify-content:center;gap:6px}
+.bx-gd-pt{width:9px;height:9px;border-radius:50%;border:0;background:var(--line,#e3e1da);cursor:pointer;padding:0;transition:transform .3s,background .3s}
+.bx-gd-pt.actif{background:var(--orange,#BC5719);transform:scale(1.35)}
+.bx-gd-btn{border:0;border-radius:20px;padding:9px 16px;font-weight:bold;cursor:pointer;background:var(--blue,#0E4169);color:#fff;transition:opacity .3s,transform .15s}
+.bx-gd-btn:active{transform:scale(.95)}
+.bx-gd-btn[disabled]{opacity:.35;cursor:default}
+.bx-gd-btn.ghost{background:transparent;color:var(--accent-text,#0E4169);border:1px solid var(--line,#e3e1da)}
+@media (max-width:480px){ .bx-gd-page{padding:16px 14px} .bx-gd-page h2{font-size:16px} }`;
+document.head.appendChild(st);
+
+/* --- Construction du livre --- */
+const voile = document.createElement('div');
+voile.className = 'bx-gd-voile';
+voile.hidden = true;
+const N = PAGES.length;
+let cur = 0, tourneEnCours = false;
+voile.innerHTML = `
+<div class="bx-gd-cadre" role="dialog" aria-label="Guide d'utilisation de BOXIBY">
+  <div class="bx-gd-tete"><b>Guide BOXIBY</b><button type="button" class="bx-gd-fermer" aria-label="Fermer le guide">✕</button></div>
+  <div class="bx-gd-scene"></div>
+  <div class="bx-gd-pied">
+    <button type="button" class="bx-gd-btn ghost" data-gd="prec">← Précédent</button>
+    <div class="bx-gd-pts"></div>
+    <button type="button" class="bx-gd-btn" data-gd="suiv">Suivant →</button>
+  </div>
+</div>`;
+document.body.appendChild(voile);
+const scene = voile.querySelector('.bx-gd-scene');
+const ptsBox = voile.querySelector('.bx-gd-pts');
+const bPrec = voile.querySelector('[data-gd="prec"]');
+const bSuiv = voile.querySelector('[data-gd="suiv"]');
+const pagesEl = PAGES.map((p, i) => {
+  const el = document.createElement('div');
+  el.className = 'bx-gd-page';
+  el.innerHTML = p.couverture ? p.html : `<h2>${p.titre}</h2>${p.html}`;
+  el.style.zIndex = String(N - i);
+  el.addEventListener('transitionend', () => { el.classList.remove('bx-gd-bouge'); majZ(); tourneEnCours = false; });
+  scene.appendChild(el);
+  return el;
+});
+PAGES.forEach((_, i) => {
+  const d = document.createElement('button');
+  d.type = 'button'; d.className = 'bx-gd-pt'; d.setAttribute('aria-label', 'Page ' + (i + 1));
+  d.addEventListener('click', () => aller(i));
+  ptsBox.appendChild(d);
+});
+function majZ() {
+  pagesEl.forEach((el, i) => {
+    if (!el.classList.contains('bx-gd-bouge')) el.style.zIndex = String(el.classList.contains('tournee') ? i : N - i);
+  });
+}
+function majBoutons() {
+  bPrec.disabled = cur === 0;
+  bSuiv.textContent = cur === N - 1 ? 'Commencer ✓' : 'Suivant →';
+  bSuiv.classList.toggle('ghost', false);
+  [...ptsBox.children].forEach((d, i) => d.classList.toggle('actif', i === cur));
+}
+function bouge(el) { el.classList.add('bx-gd-bouge'); tourneEnCours = true; }
+function aller(cible) {
+  cible = Math.max(0, Math.min(N - 1, cible));
+  if (tourneEnCours || cible === cur) return;
+  if (cible > cur) {
+    for (let i = cur; i < cible; i++) { bouge(pagesEl[i]); pagesEl[i].classList.add('tournee'); }
+  } else {
+    for (let i = cur - 1; i >= cible; i--) { bouge(pagesEl[i]); pagesEl[i].classList.remove('tournee'); }
+  }
+  cur = cible; majZ(); majBoutons();
+}
+bPrec.addEventListener('click', () => aller(cur - 1));
+bSuiv.addEventListener('click', () => cur === N - 1 ? fermer() : aller(cur + 1));
+voile.querySelector('.bx-gd-fermer').addEventListener('click', fermer);
+voile.addEventListener('click', (e) => { if (e.target === voile) fermer(); });
+document.addEventListener('keydown', (e) => {
+  if (voile.hidden) return;
+  if (e.key === 'Escape') fermer();
+  if (e.key === 'ArrowRight') aller(cur + 1);
+  if (e.key === 'ArrowLeft') aller(cur - 1);
+});
+/* Glissement du doigt / souris : tourner la page comme un humain */
+let x0 = null;
+scene.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+scene.addEventListener('touchend', (e) => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0; x0 = null;
+  if (Math.abs(dx) > 45) aller(cur + (dx < 0 ? 1 : -1));
+}, { passive: true });
+scene.addEventListener('mousedown', (e) => { x0 = e.clientX; });
+scene.addEventListener('mouseup', (e) => {
+  if (x0 === null) return;
+  const dx = e.clientX - x0; x0 = null;
+  if (Math.abs(dx) > 60) aller(cur + (dx < 0 ? 1 : -1));
+});
+function ouvrir() { if (!voile.hidden) return; voile.hidden = false; requestAnimationFrame(() => voile.classList.add('ouvert')); majBoutons(); }
+function fermer() {
+  voile.classList.remove('ouvert');
+  try { localStorage.setItem(CLE, '1'); } catch (_) {}
+  setTimeout(() => { voile.hidden = true; }, 460);
+}
+/* Bouton « ? » à côté du mode sombre */
+const btnTheme = document.getElementById('btn-theme');
+if (btnTheme && btnTheme.parentNode) {
+  const b = document.createElement('button');
+  b.id = 'btn-guide'; b.type = 'button'; b.className = 'icon-btn';
+  b.setAttribute('aria-label', "Guide d'utilisation");
+  b.title = "Guide d'utilisation";
+  b.innerHTML = '<svg viewBox="0 0 24 24" style="font-weight:bold"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.4-3 4"/><circle cx="12" cy="17.6" r="0.6" fill="currentColor"/></svg>';
+  b.addEventListener('click', ouvrir);
+  btnTheme.parentNode.insertBefore(b, btnTheme);
+}
+/* Ouverture automatique : une seule fois, à la première visite */
+let vu = false;
+try { vu = !!localStorage.getItem(CLE); } catch (_) {}
+if (!vu) setTimeout(ouvrir, 1100);
+})();
