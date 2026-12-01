@@ -243,7 +243,7 @@ function watchPosition(cb, onError) {
             // Si échec, on tente quand même le watchPosition
             console.warn('getCurrentPosition initial échoué, tentative watchPosition', e);
         },
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
     
     // ÉTAPE 2 : surveillance continue
